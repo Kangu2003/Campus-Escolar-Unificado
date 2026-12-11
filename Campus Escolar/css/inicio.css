@@ -1,0 +1,167 @@
+/* Estilos exclusivos de la vista Inicio (index.html) */
+.viz-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 16px;
+}
+
+.chart-box {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 18px 20px 16px;
+  box-shadow: var(--sh);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.chart-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  margin: 0 0 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chart {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  height: 168px;
+  padding-top: 26px;
+  border-bottom: 1px dashed var(--line);
+  background-image: linear-gradient(to top, var(--line) 1px, transparent 1px);
+  background-size: 100% 42px;
+}
+
+.bc {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  cursor: pointer;
+}
+
+.bv {
+  width: 100%;
+  max-width: 54px;
+  border-radius: 10px 10px 4px 4px;
+  position: relative;
+  min-height: 8px;
+  transition: height 0.35s ease, filter 0.15s;
+  box-shadow: inset 0 2px 0 #ffffff44;
+}
+
+.bc:hover .bv { filter: brightness(1.08); }
+
+.bv em {
+  position: absolute;
+  top: -22px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-style: normal;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.bc-lbl {
+  display: flex;
+  justify-content: space-around;
+  gap: 16px;
+  padding-top: 8px;
+}
+
+.bc-lbl span {
+  flex: 1;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--mut);
+}
+
+.chart-leg {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  font-size: 11.5px;
+  color: var(--mut);
+  margin-top: 10px;
+}
+
+.chart-leg i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+
+/* Donut Semáforo de Riesgo */
+.donut-wrap {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: auto 0;
+}
+
+.donut-center { position: relative; display: grid; place-items: center; }
+.donut-svg { width: 130px; height: 130px; flex: none; transform: rotate(-90deg); }
+.donut-txt { position: absolute; text-align: center; }
+.donut-txt b { font-size: 22px; font-weight: 800; display: block; line-height: 1; }
+.donut-txt small { font-size: 11px; color: var(--mut); }
+
+.d-leg { display: grid; gap: 9px; flex: 1; font-size: 13px; }
+.d-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  padding: 5px 8px;
+  border-radius: 9px;
+  transition: background 0.12s;
+}
+.d-item:hover { background: var(--soft); }
+.d-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 7px; }
+
+/* Tarjetas de acciones recomendadas */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.cd {
+  border-radius: 18px;
+  padding: 20px 22px;
+  color: #fff;
+  min-height: 112px;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  border: 0;
+  text-align: left;
+  font: inherit;
+}
+.cd:hover { transform: translateY(-2px); box-shadow: var(--sh-lg); }
+.cd::after {
+  content: "";
+  position: absolute;
+  right: -26px;
+  bottom: -36px;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: #ffffff2e;
+}
+.cd b { font-size: 18px; display: block; margin-bottom: 4px; font-weight: 800; }
+.cd span { font-size: 13.5px; opacity: 0.92; display: block; }
+.cd.y { background: linear-gradient(135deg, #f4b712, #e3a008); color: #2b2200; }
+.cd.r { background: linear-gradient(135deg, #e24343, #c41e1e); }
+
+@media (max-width: 1120px) {
+  .viz-grid, .cards { grid-template-columns: 1fr; }
+}

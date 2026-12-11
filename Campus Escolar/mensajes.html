@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Mensajes · Campus Virtual I.E.D. Gerardo Valencia Cano</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/mensajes.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sb" id="sb"></aside>
+    <main>
+      <div class="top" id="topbar"></div>
+      <div id="app"></div>
+    </main>
+    <aside class="rp" id="rp"></aside>
+  </div>
+  <div id="modalRoot"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    function limpiarMensajes() {
+      LOG = [];
+      saveState();
+      renderAll();
+    }
+
+    function renderMensajes() {
+      const q = Q.trim().toLowerCase();
+      const filtered = LOG.filter(m => !q || m.est.toLowerCase().includes(q) || m.to.toLowerCase().includes(q) || m.txt.toLowerCase().includes(q));
+
+      let h = '<h2><span>Historial de WhatsApp</span>' + (LOG.length ? '<button class="pill s o" onclick="limpiarMensajes()">Limpiar</button>' : '') + '</h2>';
+      if (!filtered.length) {
+        h += '<div class="note">Aún no hay mensajes. Marque una inasistencia en <b>Asistencia</b> o envíe una alerta desde <b>Inicio</b>.</div>';
+      } else {
+        filtered.forEach(m => {
+          h += '<div class="row"><div class="who"><b>' + esc(m.tipo) + ' · ' + esc(m.est) + '</b>'
+            + '<small>' + (m.dir === 'in' ? 'Recibido de ' : 'Enviado a ') + esc(m.to) + ' (' + esc(m.tel) + ') · ' + m.t + '</small>'
+            + '<div class="msg-txt">' + esc(m.txt) + '</div></div>'
+            + '<span class="chip ' + (m.dir === 'in' ? 'mid' : 'ok') + '">' + (m.dir === 'in' ? 'Respuesta ↙' : 'Entregado ✓✓') + '</span></div>';
+        });
+      }
+      document.getElementById('app').innerHTML = h;
+    }
+
+    initShell('mensajes.html', renderMensajes);
+  </script>
+</body>
+</html>
