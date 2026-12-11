@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Campus Virtual · I.E.D. Gerardo Valencia Cano</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/landing.css">
+  <link rel="stylesheet" href="css/landing-extra.css">
+</head>
+<body>
+  <header class="land-nav">
+    <a class="ln-brand" href="index.html">
+      <img src="assets/escudo.webp" alt="Escudo I.E.D. Gerardo Valencia Cano">
+      <div>
+        <b>Campus Virtual GVC</b>
+        <small>I.E.D. Gerardo Valencia Cano · San Zenón</small>
+      </div>
+    </a>
+
+    <nav class="ln-links" aria-label="Navegación principal">
+      <a href="index.html" class="on">Inicio</a>
+      <a href="#historia">La idea</a>
+      <a href="#roles">Roles</a>
+      <a href="#modulos">Módulos</a>
+      <a href="#funcionamiento">Cómo funciona</a>
+      <a href="dashboard.html">Panel Directivo</a>
+    </nav>
+
+    <div class="ln-acts">
+      <a class="pill s o" style="text-decoration:none" href="estudiante.html">Soy Estudiante</a>
+      <a class="pill s" style="text-decoration:none" href="login.html">Iniciar sesión &rarr;</a>
+    </div>
+  </header>
+
+  <section class="land-hero">
+    <div class="lh-inner">
+      <div class="lh-glass">
+        <span class="hero-badge">Año Lectivo 2026 · Piloto Institucional</span>
+        <h1>Bienvenidos al <span>Campus Escolar</span> Gerardo Valencia Cano</h1>
+        <p>Una plataforma diseñada para acompañar el proceso académico de nuestros estudiantes, detectar alertas tempranas a tiempo y mantener informados a los acudientes vía WhatsApp.</p>
+        <div class="hero-acts">
+          <a class="pill" style="text-decoration:none" href="login.html">Ingresar al Campus (Demo) &rarr;</a>
+          <a class="pill w" style="text-decoration:none" href="#modulos">Explorar módulos</a>
+        </div>
+        <div class="lh-stats">
+          <span class="lh-stat"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>Alertas tempranas</span>
+          <span class="lh-stat"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>WhatsApp Business</span>
+          <span class="lh-stat"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>3 perfiles integrados</span>
+        </div>
+      </div>
+
+      <div class="lh-crest-box">
+        <div class="lh-crest-ring">
+          <img src="assets/escudo.webp" alt="Escudo I.E.D. Gerardo Valencia Cano">
+        </div>
+        <span class="lh-motto">San Zenón, Magdalena · Estudio y Trabajo</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="land-sec" id="historia">
+    <div class="sec-hd"><div><h2>Una historia que se repite en muchos colegios</h2><p>Valentina cursa 9.° y empieza a faltar. Veamos qué cambia cuando existe el campus.</p></div></div>
+    <div class="story">
+      <div class="st-col st-bad"><span class="st-tag">Sin el campus</span><ol>
+        <li><b>Lunes y martes</b>Valentina falta a clases y en casa nadie lo sabe.</li>
+        <li><b>Jueves</b>La profesora lo nota, pero no hay una forma rápida de avisar a la familia.</li>
+        <li><b>Semana 3</b>Pierde el periodo y la deserción ya está en marcha.</li></ol></div>
+      <div class="st-col st-good"><span class="st-tag">Con el campus</span><ol>
+        <li><b>Lunes</b>El docente marca «Ausente» y su acudiente recibe un WhatsApp en minutos.</li>
+        <li><b>Martes</b>La segunda falta enciende el semáforo en amarillo.</li>
+        <li><b>Miércoles</b>La tercera lo pone en rojo y orientación escolar cita a la familia.</li></ol></div>
+      <div class="ph" aria-label="Ejemplo de conversación de WhatsApp"><div class="ph-top"><b>Campus GVC</b><small>WhatsApp Business</small></div><div class="ph-body">
+        <div class="bb out">Hola Marta, le informamos que Valentina Ríos (9°A) no asistió hoy a clases. Si hay una justificación, responda este mensaje.<small>7:42 a. m. ✓✓</small></div>
+        <div class="bb in">Estuvo con fiebre. Mañana envío la excusa médica, gracias por avisar.<small>7:55 a. m.</small></div></div></div>
+    </div>
+  </section>
+
+  <section class="land-sec" id="roles" style="padding-top:10px">
+    <div class="sec-hd"><div><h2>Elige un rol y mira qué puede hacer</h2><p>Cada persona entra con su perfil y ve solo lo que necesita.</p></div></div>
+    <div class="rt-tabs" role="tablist" aria-label="Roles del campus">
+      <button class="rt-tab" role="tab" id="t-doc" aria-controls="p-doc" aria-selected="true">Docente</button>
+      <button class="rt-tab" role="tab" id="t-est" aria-controls="p-est" aria-selected="false">Estudiante</button>
+      <button class="rt-tab" role="tab" id="t-dir" aria-controls="p-dir" aria-selected="false">Directivo</button>
+    </div>
+    <div class="rt-panel fc-grid" id="p-doc" role="tabpanel" aria-labelledby="t-doc">
+      <div class="fc"><b>Subir material de ayuda</b><p>Guías, lecturas y videos de refuerzo para quien más los necesita.</p></div>
+      <div class="fc"><b>Compartir material de clase</b><p>Publica el contenido de cada tema por materia y por curso.</p></div>
+      <div class="fc"><b>Asignar tareas</b><p>Define la actividad, la fecha de entrega y los cursos que la reciben.</p></div>
+      <div class="fc"><b>Calificar trabajos</b><p>Revisa lo que entregan los estudiantes, pon la nota y deja comentarios.</p></div>
+      <div class="fc"><b>Tomar asistencia</b><p>Pasa lista en un minuto; si alguien falta, el acudiente recibe un WhatsApp.</p></div>
+      <div class="fc"><b>Ver el estado académico</b><p>Promedio, asistencia y avance de cada estudiante de sus cursos.</p></div>
+      <div class="fc"><b>Recibir alertas tempranas</b><p>El semáforo avisa quién necesita apoyo antes de perder el periodo.</p></div>
+    </div>
+    <div class="rt-panel fc-grid rt-est" id="p-est" role="tabpanel" aria-labelledby="t-est" hidden>
+      <div class="fc"><b>Ingresar a cada materia</b><p>Un espacio por asignatura con sus temas, tareas y avance.</p></div>
+      <div class="fc"><b>Ver mis calificaciones</b><p>Notas por materia y por periodo, siempre actualizadas.</p></div>
+      <div class="fc"><b>Entregar trabajos</b><p>Sube la tarea desde el portal y revisa la fecha límite.</p></div>
+      <div class="fc"><b>Mirar el material de clases</b><p>Guías, lecturas y apoyos del docente, disponibles a cualquier hora.</p></div>
+    </div>
+    <div class="rt-panel fc-grid rt-dir" id="p-dir" role="tabpanel" aria-labelledby="t-dir" hidden>
+      <div class="fc"><b>Semáforo de riesgo</b><p>Casos críticos por notas bajas o inasistencias, ordenados por urgencia.</p></div>
+      <div class="fc"><b>Panorama por curso</b><p>Promedio y asistencia de cada grupo, con reporte listo para exportar.</p></div>
+      <div class="fc"><b>Orientación escolar</b><p>Justificaciones, observador del estudiante y citación a acudientes.</p></div>
+      <div class="fc"><b>Mensajes a las familias</b><p>Avisos por WhatsApp Business con la opción de que el acudiente responda.</p></div>
+    </div>
+  </section>
+
+  <section class="land-sec" id="semaforo" style="padding-top:10px">
+    <div class="sec-hd"><div><h2>Cómo sabe el sistema quién necesita ayuda</h2><p>Tres colores, reglas claras y una acción para cada uno.</p></div></div>
+    <div class="sem">
+      <div class="sm v"><i></i><b>Verde · Va bien</b><p>Promedio desde 3.5, asistencia desde 90% y sin faltas seguidas. Se acompaña con normalidad.</p></div>
+      <div class="sm a"><i></i><b>Amarillo · En observación</b><p>Promedio entre 3.0 y 3.5, asistencia entre 80% y 90% o dos faltas seguidas. El docente y la familia reciben un aviso.</p></div>
+      <div class="sm r"><i></i><b>Rojo · Necesita apoyo ya</b><p>Promedio bajo 3.0, asistencia bajo 80% o tres faltas seguidas. Orientación escolar cita al acudiente.</p></div>
+    </div>
+  </section>
+
+  <section class="land-sec" id="modulos" style="padding-top:10px">
+    <div class="sec-hd">
+      <div>
+        <h2>Módulos del Campus Escolar</h2>
+        <p>Accede directamente a cada rol o módulo de la demostración interactiva.</p>
+      </div>
+      <a class="pill s" style="text-decoration:none" href="login.html">Probar inicio de sesión &rarr;</a>
+    </div>
+
+    <div class="mod-grid">
+      <a class="mod-card" href="dashboard.html">
+        <div class="mod-cov mp-0">
+          <span class="mod-tag">Directivos</span>
+          <span class="chip ok">En vivo</span>
+        </div>
+        <div class="mod-body">
+          <b>Panel Directivo y Alertas</b>
+          <p>Indicadores de asistencia por curso, semáforo de riesgo estudiantil, gráficas y reporte CSV.</p>
+          <span class="mod-go">Abrir panel &rarr;</span>
+        </div>
+      </a>
+
+      <a class="mod-card" href="asistencia.html">
+        <div class="mod-cov mp-1">
+          <span class="mod-tag">Docentes</span>
+          <span class="chip ok">WhatsApp</span>
+        </div>
+        <div class="mod-body">
+          <b>Asistencia y Aviso Automático</b>
+          <p>Registro diario de asistencia con simulador bidireccional de WhatsApp Business al acudiente.</p>
+          <span class="mod-go">Tomar asistencia &rarr;</span>
+        </div>
+      </a>
+
+      <a class="mod-card" href="estudiante.html">
+        <div class="mod-cov mp-2">
+          <span class="mod-tag">Estudiantes</span>
+          <span class="chip ok">3 vistas</span>
+        </div>
+        <div class="mod-body">
+          <b>Portal del Estudiante</b>
+          <p>Dashboard personal, cuadrícula de materias y boletín completo de notas por cada periodo.</p>
+          <span class="mod-go">Ver portal &rarr;</span>
+        </div>
+      </a>
+
+      <a class="mod-card" href="cursos.html">
+        <div class="mod-cov mp-3">
+          <span class="mod-tag">Académico</span>
+          <span class="chip ok">Grupos</span>
+        </div>
+        <div class="mod-body">
+          <b>Gestión por Cursos</b>
+          <p>Consolidado de promedios, asistencia y fichas individuales de cada grupo escolar.</p>
+          <span class="mod-go">Explorar cursos &rarr;</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section class="land-sec" id="funcionamiento" style="padding-top:10px">
+    <div class="sec-hd">
+      <div>
+        <h2>Un día en nuestro Campus Escolar</h2>
+        <p>Así funciona el ciclo completo desde que el docente comparte su clase hasta el seguimiento familiar.</p>
+      </div>
+    </div>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <b>El profe enseña y asigna</b>
+        <p>Sube material de ayuda, publica tareas, califica trabajos y registra la asistencia del grupo.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <b>El estudiante participa</b>
+        <p>Ingresa a sus materias, consulta el material de clase, entrega sus trabajos y revisa sus notas.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <b>El sistema detecta riesgos</b>
+        <p>Cruza notas bajas y faltas consecutivas para generar alertas tempranas en el panel.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <b>La familia acompaña</b>
+        <p>El acudiente recibe un mensaje de WhatsApp al instante para justificar o agendar orientación.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="land-foot">
+    <b>I.E.D. Gerardo Valencia Cano</b> · San Zenón, Magdalena · Campus Virtual Escolar 2026
+  </footer>
+<script>
+document.querySelectorAll('.rt-tab').forEach(function(b){b.addEventListener('click',function(){
+document.querySelectorAll('.rt-tab').forEach(function(t){var on=t===b;t.setAttribute('aria-selected',on);document.getElementById(t.getAttribute('aria-controls')).hidden=!on})})});
+</script>
+</body>
+</html>
