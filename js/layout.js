@@ -12,16 +12,19 @@ function getNavTabs() {
   if (rol === 'est') return [
     ['estudiante.html', 'home', 'Mi resumen'],
     ['materias.html', 'book', 'Materias'],
-    ['notas.html', 'award', 'Notas']
+    ['notas.html', 'award', 'Notas'],
+    ['horario.html', 'calendar', 'Mi horario']
   ];
   if (rol === 'pro') return [
     ['docente-cursos.html', 'book', 'Mis cursos'],
+    ['horario.html', 'calendar', 'Mi horario'],
     ['dashboard.html', 'home', 'Alertas'],
     msgs
   ];
   return [
     ['dashboard.html', 'home', 'Inicio'],
     ['cursos.html', 'chart', 'Por curso'],
+    ['horario.html', 'calendar', 'Horarios'],
     ['boletines.html', 'award', 'Boletines PDF'],
     msgs
   ];
@@ -223,7 +226,7 @@ function renderShell() {
   document.getElementById('mn').textContent = savedName || L[0];
   document.getElementById('mav').textContent = L[1];
   document.getElementById('rol').value = rol;
-  document.getElementById('td').innerHTML = TODOS.map(t =>
+  document.getElementById('td').innerHTML = TODOS.filter(t => rol === 'dir' || t.href !== 'boletines.html').map(t =>
     '<div class="td ' + (t.done ? 'done' : '') + '" onclick="toggleTodo(\'' + t.id + '\',event)"><span class="td-chk">' + (t.done ? '✓' : '') + '</span><span>' + esc(t.txt) + '</span><i style="background:' + t.col + '"></i></div>'
   ).join('');
 }

@@ -179,6 +179,17 @@
     }
 
     function renderBoletines() {
+      if (rol !== 'dir') {
+        const back = rol === 'pro' ? 'docente-cursos.html' : 'estudiante.html';
+        document.getElementById('app').innerHTML =
+          '<div class="note" style="flex-direction:column;align-items:flex-start;gap:12px">'
+          + '<b>Acceso exclusivo de Rectoría</b>'
+          + '<span>La generación e impresión de boletines oficiales solo está habilitada para el perfil de Directivo / Rectoría.</span>'
+          + '<a class="pill s" style="text-decoration:none" href="' + back + '">Volver a mi panel</a>'
+          + '</div>';
+        return;
+      }
+
       const grados = cursos();
       if (!grados.includes(bolGrade)) bolGrade = grados[0];
       const gradeStudents = S.map((s, i) => ({ s, i })).filter(o => o.s.g === bolGrade);

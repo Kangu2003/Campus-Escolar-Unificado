@@ -48,11 +48,15 @@
       const c2 = Math.round((med / tot) * 251.2);
       const c3 = Math.max(0, 251.2 - c1 - c2);
 
+      const isDir = rol === 'dir';
       let h = '<div class="hero"><div><span class="hero-badge">Año lectivo 2026 · Sistema de Alerta Temprana</span>'
         + '<h1>Hola, ' + (rol === 'pro' ? 'docente' : 'Rectoría') + '</h1>'
-        + '<p>Actualmente hay <b>' + alto + ' estudiantes en riesgo alto</b> y un promedio institucional de <b>' + promInst + '</b>. Revisa los indicadores por grado o genera boletines en PDF.</p>'
-        + '<div class="hero-acts"><a class="pill" style="text-decoration:none" href="boletines.html">Generar boletines PDF</a>'
-        + '<a class="pill w" style="text-decoration:none" href="cursos.html">Ver por curso</a>'
+        + '<p>Actualmente hay <b>' + alto + ' estudiantes en riesgo alto</b> y un promedio institucional de <b>' + promInst + '</b>. '
+        + (isDir ? 'Revisa los indicadores por grado o genera boletines en PDF.' : 'Revisa las alertas tempranas y realiza seguimiento oportuno a tus grupos.') + '</p>'
+        + '<div class="hero-acts">'
+        + (isDir
+          ? '<a class="pill" style="text-decoration:none" href="boletines.html">Generar boletines PDF</a><a class="pill w" style="text-decoration:none" href="cursos.html">Ver por curso</a>'
+          : '<a class="pill" style="text-decoration:none" href="docente-cursos.html">Ver mis cursos</a>')
         + '<button class="pill w" onclick="exportCSV()">⬇ Exportar CSV</button></div></div>'
         + '<img src="' + CREST_SRC + '" alt="Escudo institucional"></div>';
 
@@ -129,7 +133,8 @@
             + '<div class="who"><a href="javascript:void(0)" class="who-link" onclick="openModal(' + i + ')"><b>' + esc(s.n) + ' · ' + s.g + '</b></a>'
             + '<small>Prom: <b>' + s.p.toFixed(1) + '</b> · Asist: <b>' + s.a + '%</b> · Acudiente: ' + esc(s.ac) + '</small>'
             + '<div class="chips">' + (x.f.length ? x.f.map(f => '<span class="chip ' + (x.l === 2 ? 'hi' : 'mid') + '">' + f + '</span>').join('') : '<span class="chip ok">Sin alertas</span>') + '</div></div></div>'
-            + '<div class="row-acts"><a class="pill s o" style="text-decoration:none" href="boletines.html?idx=' + i + '">Boletín PDF</a>'
+            + '<div class="row-acts">'
+            + (isDir ? '<a class="pill s o" style="text-decoration:none" href="boletines.html?idx=' + i + '">Boletín PDF</a>' : '')
             + '<button class="pill s o" onclick="openModal(' + i + ')">Ver ficha</button>'
             + (x.l ? '<button class="pill s" onclick="avisar(' + i + ')">Avisar</button>' : '') + '</div></div>';
         });

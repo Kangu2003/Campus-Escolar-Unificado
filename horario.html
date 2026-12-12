@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Horarios · Campus Virtual I.E.D. Gerardo Valencia Cano</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/horario.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sb" id="sb"></aside>
+    <main>
+      <div class="top" id="topbar"></div>
+      <div id="app"></div>
+    </main>
+    <aside class="rp" id="rp"></aside>
+  </div>
+  <div id="modalRoot"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+    const BLOQUES = [
+      '07:00 - 08:00',
+      '08:00 - 09:00',
+      '09:30 - 10:30',
+      '10:30 - 11:30',
+      '11:30 - 12:30'
+    ];
+    const ASIGNATURAS_H = [
+      { m: 'Matemáticas', abbr: 'MA', doc: 'Prof. Carlos Mendoza', room: 'Aula 101', cls: 'c-mat', col: '#15803d' },
+      { m: 'Lengua Castellana', abbr: 'LC', doc: 'Prof. Laura Gómez', room: 'Aula 102', cls: 'c-len', col: '#2563eb' },
+      { m: 'Ciencias Naturales', abbr: 'CN', doc: 'Prof. Andrés Ospina', room: 'Laboratorio', cls: 'c-cie', col: '#0891b2' },
+      { m: 'Ciencias Sociales', abbr: 'CS', doc: 'Prof. Diana Navarro', room: 'Aula 104', cls: 'c-soc', col: '#d97706' },
+      { m: 'Inglés', abbr: 'IN', doc: 'Prof. Miguel Pérez', room: 'Aula 201', cls: 'c-ing', col: '#7c3aed' },
+      { m: 'Informática', abbr: 'IF', doc: 'Prof. Carlos Mendoza', room: 'Sala Sistemas', cls: 'c-inf', col: '#0f766e' },
+      { m: 'Educación Física', abbr: 'EF', doc: 'Prof. Andrés Ospina', room: 'Cancha', cls: 'c-edu', col: '#dc2626' }
+    ];
+    const DOCENTES_H = [...new Set(ASIGNATURAS_H.map(a => a.doc))];
+    const SALONES_H = ['Aula 101', 'Aula 102', 'Aula 104', 'Aula 201', 'Laboratorio', 'Sala Sistemas', 'Cancha'];
+
+    function buildDefaultGradeGrid(seedOffset) {
+      const grid = [];
+      for (let b = 0; b < BLOQUES.length; b++) {
+        const row = [];
+        for (let d = 0; d < DIAS.length; d++) {
+          const item = ASIGNATURAS_H[(b * 2 + d + seedOffset) % ASIGNATURAS_H.length];
+          row.push({ m: item.m, doc: item.doc, room: item.room });
+        }
+        grid.push(row);
+      }
+      return grid;
+    }
+
+    function initDefaultSchedules() {
+      const grados = cursos();
+      const base = { '2026': {}, '2027': {} };
+      grados.forEach((g, idx) => {
+        base['2026'][g] = buildDefaultGradeGrid(idx);
+        base['2027'][g] = buildDefaultGradeGrid(idx + 2);
+      });
+      return base;
+    }
+
+    let HORARIOS = JSON.parse(localStorage.getItem('gvc_horarios_v1') || 'null') || initDefaultSchedules();
+    let selYear = Object.keys(HORARIOS).sort()[0] || '2026';
+    let selGrade = cursos().includes('9°A') ? '9°A' : cursos()[0];
+    let selDoc = 'Prof. Carlos Mendoza';
+    let dirView = 'grado'; // 'grado' | 'docente'
+    let layoutMode = 'week'; // 'week' | 'day'
+    const rawToday = new Date().getDay() - 1;
+    let selDay = (rawToday >= 0 && rawToday <= 4) ? rawToday : 0;
+
+    function saveHorarios() {
+      localStorage.setItem('gvc_horarios_v1', JSON.stringify(HORARIOS));
+    }
+
+    function subjectMeta(m) {
+      if (!m || m === 'Libre') return { abbr: '--', cls: 'c-lib', col: '#94a3b8' };
+      const found = ASIGNATURAS_H.find(a => a.m === m);
+      return found || { abbr: m.slice(0, 2).toUpperCase(), cls: 'c-mat', col: '#15803d' };
+    }
+
+    function crearNuevoAnio() {
+      const years = Object.keys(HORARIOS).map(Number);
+      const nextYear = String(Math.max(...years, 2026) + 1);
+      HORARIOS[nextYear] = {};
+      cursos().forEach((g, idx) => {
+        HORARIOS[nextYear][g] = buildDefaultGradeGrid(idx + Number(nextYear));
+      });
+      selYear = nextYear;
+      saveHorarios();
+      toast('✓ Horario base creado para el año lectivo ' + nextYear);
+      renderHorario();
+    }
+
+    function generarHorarioAuto() {
+      const shift = Math.floor(Math.random() * 7) + 1;
+      HORARIOS[selYear][selGrade] = buildDefaultGradeGrid(shift);
+      saveHorarios();
+      toast('✓ Horario de ' + selGrade + ' (' + selYear + ') generado automáticamente');
+      renderHorario();
+    }
+
+    function openEditSlot(bIdx, dIdx) {
+      if (rol !== 'dir' || dirView !== 'grado') return;
+      const cur = HORARIOS[selYear][selGrade][bIdx][dIdx];
+      const root = document.getElementById('modalRoot');
+      const optsM = ['Libre', ...ASIGNATURAS_H.map(a => a.m)];
+
+      root.innerHTML = '<div class="modal-bg" onclick="if(event.target===this)closeModal()">'
+        + '<div class="modal" role="dialog" aria-modal="true" aria-label="Editar bloque">'
+        + '<button class="modal-x" onclick="closeModal()" aria-label="Cerrar">✕</button>'
+        + '<span class="chip ok" style="margin-bottom:8px">Año ' + selYear + ' · Grado ' + esc(selGrade) + '</span>'
+        + '<h3 style="margin:0 0 4px;font-size:20px">' + DIAS[dIdx] + ' · ' + BLOQUES[bIdx] + '</h3>'
+        + '<div class="hor-form">'
+        + '<div><label for="edMat">Asignatura</label><select id="edMat">'
+        + optsM.map(m => '<option value="' + esc(m) + '"' + (cur.m === m ? ' selected' : '') + '>' + esc(m) + '</option>').join('')
+        + '</select></div>'
+        + '<div><label for="edDoc">Docente</label><select id="edDoc">'
+        + DOCENTES_H.map(d => '<option value="' + esc(d) + '"' + (cur.doc === d ? ' selected' : '') + '>' + esc(d) + '</option>').join('')
+        + '</select></div>'
+        + '<div><label for="edRoom">Salón / Espacio</label><select id="edRoom">'
+        + SALONES_H.map(r => '<option value="' + esc(r) + '"' + (cur.room === r ? ' selected' : '') + '>' + esc(r) + '</option>').join('')
+        + '</select></div>'
+        + '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">'
+        + '<button class="pill s o" onclick="closeModal()">Cancelar</button>'
+        + '<button class="pill s" onclick="guardarSlot(' + bIdx + ',' + dIdx + ')">Guardar cambios</button>'
+        + '</div></div></div></div>';
+    }
+
+    function guardarSlot(bIdx, dIdx) {
+      const m = document.getElementById('edMat').value;
+      const doc = m === 'Libre' ? 'Sin asignar' : document.getElementById('edDoc').value;
+      const room = m === 'Libre' ? '—' : document.getElementById('edRoom').value;
+      HORARIOS[selYear][selGrade][bIdx][dIdx] = { m, doc, room };
+      saveHorarios();
+      closeModal();
+      toast('✓ Bloque actualizado en ' + selGrade + ' (' + selYear + ')');
+      renderHorario();
+    }
+
+    function buildTeacherGrid(year, docName) {
+      const grades = Object.keys(HORARIOS[year] || {}).sort();
+      const grid = [];
+      for (let b = 0; b < BLOQUES.length; b++) {
+        const row = [];
+        for (let d = 0; d < DIAS.length; d++) {
+          let found = null;
+          for (const g of grades) {
+            const cell = HORARIOS[year][g][b][d];
+            if (cell && cell.doc === docName && cell.m !== 'Libre') {
+              found = { m: cell.m, g, room: cell.room };
+              break;
+            }
+          }
+          row.push(found || { m: 'Libre', g: 'Hora pedagógica', room: 'Sala docentes' });
+        }
+        grid.push(row);
+      }
+      return grid;
+    }
+
+    function renderHorario() {
+      const years = Object.keys(HORARIOS).sort();
+      if (!HORARIOS[selYear]) selYear = years[0];
+      const grados = cursos();
+      if (!HORARIOS[selYear][selGrade]) HORARIOS[selYear][selGrade] = buildDefaultGradeGrid(0);
+
+      const isDir = rol === 'dir';
+      const isPro = rol === 'pro';
+      const isEst = rol === 'est';
+      const st = S[me] || S[0];
+
+      const activeGrade = isEst ? st.g : selGrade;
+      const activeDoc = isPro ? 'Prof. Carlos Mendoza' : selDoc;
+      const showTeacher = isPro || (isDir && dirView === 'docente');
+      const grid = showTeacher ? buildTeacherGrid(selYear, activeDoc) : HORARIOS[selYear][activeGrade];
+      const todayDayIdx = rawToday;
+
+      // Estadísticas rápidas del horario visible
+      const flat = grid.flat();
+      const totalClases = flat.filter(c => c.m !== 'Libre').length;
+      const clasesHoy = grid.map(r => r[selDay]).filter(c => c.m !== 'Libre').length;
+      const uniqueMats = new Set(flat.filter(c => c.m !== 'Libre').map(c => c.m)).size;
+
+      let h = '<h2 class="no-print"><span>' + (isDir ? 'Gestión de Horarios Escolares' : 'Mi Horario de Clases') + '</span>'
+        + '<button class="pill s o" onclick="window.print()">⬇ Imprimir / PDF</button></h2>';
+
+      // Tarjetas resumen didácticas para Docente y Estudiante
+      if (!isDir) {
+        h += '<div class="hor-kpis no-print">'
+          + '<div class="hor-kpi"><span>Clases en ' + DIAS[selDay] + '</span><b style="color:var(--g)">' + clasesHoy + ' bloques</b></div>'
+          + '<div class="hor-kpi"><span>Carga semanal</span><b>' + totalClases + ' horas</b></div>'
+          + '<div class="hor-kpi"><span>' + (isPro ? 'Asignaturas' : 'Materias') + '</span><b>' + uniqueMats + '</b></div>'
+          + '<div class="hor-kpi"><span>' + (isPro ? 'Jornada' : 'Tu grado') + '</span><b>' + (isPro ? 'Mañana' : activeGrade) + '</b></div>'
+          + '</div>';
+      }
+
+      // Barra de controles
+      h += '<div class="hor-bar no-print">'
+        + '<div class="hor-field"><label for="hYear">Año lectivo</label><select id="hYear" onchange="selYear=this.value;renderHorario()">'
+        + years.map(y => '<option value="' + y + '"' + (y === selYear ? ' selected' : '') + '>Año ' + y + '</option>').join('')
+        + '</select></div>';
+
+      if (!isDir) {
+        h += '<div class="hor-field"><label>Formato visual</label><div class="hor-seg">'
+          + '<button type="button" class="' + (layoutMode === 'week' ? 'on' : '') + '" onclick="layoutMode=\'week\';renderHorario()">Semana completa</button>'
+          + '<button type="button" class="' + (layoutMode === 'day' ? 'on' : '') + '" onclick="layoutMode=\'day\';renderHorario()">Agenda por día</button>'
+          + '</div></div>';
+      }
+
+      if (isDir) {
+        layoutMode = 'week';
+        h += '<div class="hor-field"><label for="hMode">Ver horario</label><select id="hMode" onchange="dirView=this.value;renderHorario()">'
+          + '<option value="grado"' + (dirView === 'grado' ? ' selected' : '') + '>Por grado (editable)</option>'
+          + '<option value="docente"' + (dirView === 'docente' ? ' selected' : '') + '>Por docente</option>'
+          + '</select></div>';
+
+        if (dirView === 'grado') {
+          h += '<div class="hor-field"><label for="hGr">Grado</label><select id="hGr" onchange="selGrade=this.value;renderHorario()">'
+            + grados.map(g => '<option value="' + g + '"' + (g === selGrade ? ' selected' : '') + '>Grado ' + g + '</option>').join('')
+            + '</select></div>';
+        } else {
+          h += '<div class="hor-field"><label for="hDoc">Docente</label><select id="hDoc" onchange="selDoc=this.value;renderHorario()">'
+            + DOCENTES_H.map(d => '<option value="' + esc(d) + '"' + (d === selDoc ? ' selected' : '') + '>' + esc(d) + '</option>').join('')
+            + '</select></div>';
+        }
+
+        h += '<div class="hor-acts">'
+          + (dirView === 'grado' ? '<button class="pill s o" onclick="generarHorarioAuto()">Generar automático</button>' : '')
+          + '<button class="pill s" onclick="crearNuevoAnio()">+ Nuevo año lectivo</button>'
+          + '</div>';
+      }
+      h += '</div>';
+
+      if (isDir && dirView === 'grado') {
+        h += '<div class="note no-print">Haz clic en cualquier bloque del horario para cambiar la asignatura, el docente o el salón del año ' + selYear + '. Los cambios se reflejan automáticamente en las vistas de Docentes y Estudiantes.</div>';
+      }
+
+      const titleStr = showTeacher
+        ? 'Horario Docente · ' + activeDoc
+        : 'Horario Escolar · Grado ' + activeGrade;
+
+      h += '<section class="hor-card">'
+        + '<div class="hor-hd"><div><b>' + esc(titleStr) + '</b><small>' + INSTITUTION_NAME + ' · Jornada Mañana</small></div>'
+        + '<span class="chip" style="background:#ffffff24;color:#fff;border-color:#ffffff36">Año lectivo ' + selYear + '</span></div>';
+
+      if (!isDir && layoutMode === 'day') {
+        // Vista Agenda Didáctica por Día
+        h += '<div class="day-tabs no-print">'
+          + DIAS.map((d, idx) => '<button class="day-pill ' + (idx === selDay ? 'on' : '') + '" onclick="selDay=' + idx + ';renderHorario()">' + d + (idx === todayDayIdx ? ' · Hoy' : '') + '</button>').join('')
+          + '</div><div class="day-timeline">';
+
+        BLOQUES.forEach((blq, bIdx) => {
+          if (bIdx === 2) {
+            h += '<div class="tl-break">09:00 - 09:30 · Descanso Pedagógico</div>';
+          }
+          const cell = grid[bIdx][selDay];
+          const meta = subjectMeta(cell.m);
+          const href = (isPro && cell.m !== 'Libre')
+            ? 'aula-docente.html?grado=' + encodeURIComponent(cell.g) + '&materia=' + encodeURIComponent(cell.m)
+            : (isEst && cell.m !== 'Libre')
+              ? 'aula-estudiante.html?grado=' + encodeURIComponent(activeGrade) + '&materia=' + encodeURIComponent(cell.m)
+              : '';
+
+          h += '<div class="tl-item ' + meta.cls + '">'
+            + '<div class="tl-time">' + blq + '</div>'
+            + '<div class="tl-info"><b>' + esc(cell.m) + '</b>'
+            + '<small>' + esc(showTeacher ? ('Grado ' + cell.g) : cell.doc) + ' · ' + esc(cell.room) + '</small></div>'
+            + (href ? '<a class="pill s o" style="text-decoration:none" href="' + href + '">Entrar al aula &rarr;</a>' : '<span class="chip">Libre</span>')
+            + '</div>';
+        });
+        h += '</div>';
+      } else {
+        // Vista Semanal Completa mejorada
+        h += '<div class="hor-wrap"><table class="hor-tbl"><thead><tr><th>Hora</th>'
+          + DIAS.map((d, idx) => '<th class="' + (idx === todayDayIdx ? 'today-col' : '') + '">' + d + (idx === todayDayIdx ? ' · Hoy' : '') + '</th>').join('')
+          + '</tr></thead><tbody>';
+
+        BLOQUES.forEach((blq, bIdx) => {
+          if (bIdx === 2) {
+            h += '<tr class="hor-break"><td colspan="6">09:00 - 09:30 · Descanso Pedagógico</td></tr>';
+          }
+          h += '<tr><td><span class="time-pill">' + blq + '</span></td>';
+          DIAS.forEach((_, dIdx) => {
+            const cell = grid[bIdx][dIdx];
+            const meta = subjectMeta(cell.m);
+            const canEdit = isDir && dirView === 'grado';
+            const clickAttr = canEdit
+              ? 'onclick="openEditSlot(' + bIdx + ',' + dIdx + ')" title="Clic para editar bloque"'
+              : (isPro && cell.m !== 'Libre')
+                ? 'onclick="window.location.href=\'aula-docente.html?grado=' + encodeURIComponent(cell.g) + '&materia=' + encodeURIComponent(cell.m) + '\'" title="Entrar al aula del curso"'
+                : (isEst && cell.m !== 'Libre')
+                  ? 'onclick="window.location.href=\'aula-estudiante.html?grado=' + encodeURIComponent(activeGrade) + '&materia=' + encodeURIComponent(cell.m) + '\'" title="Entrar a la materia"'
+                  : '';
+
+            h += '<td class="' + (dIdx === todayDayIdx ? 'today-cell' : '') + '"><div class="slot ' + meta.cls + (clickAttr ? ' clk' : '') + '" ' + clickAttr + '>'
+              + '<div class="slot-top"><span class="slot-abbr">' + meta.abbr + '</span>' + (canEdit ? '<span class="slot-edit-hint">Editar</span>' : '') + '</div>'
+              + '<b>' + esc(cell.m) + '</b>'
+              + '<small>' + esc(showTeacher ? ('Grado ' + cell.g) : cell.doc) + '</small>'
+              + '<span class="sl-room">' + esc(cell.room) + '</span>'
+              + '</div></td>';
+          });
+          h += '</tr>';
+        });
+
+        h += '</tbody></table></div>';
+      }
+
+      h += '<div class="hor-legend">'
+        + ASIGNATURAS_H.map(a => '<span><i style="background:' + a.col + '"></i>' + esc(a.m) + '</span>').join('')
+        + '</div></section>';
+
+      document.getElementById('app').innerHTML = h;
+    }
+
+    initShell('horario.html', renderHorario);
+  </script>
+</body>
+</html>
