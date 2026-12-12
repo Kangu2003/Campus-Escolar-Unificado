@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Aula Docente · Campus Virtual I.E.D. Gerardo Valencia Cano</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/curso-detalle.css">
+  <link rel="stylesheet" href="css/asistencia.css">
+</head>
+<body>
+  <header class="cd-top">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="ib" onclick="toggleCourseLeft()" aria-label="Mostrar u ocultar índice del curso" title="Índice del curso">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a class="cd-brand" href="docente-cursos.html">
+        <img src="assets/escudo.webp" alt="Escudo institucional">
+        <div>
+          <b>Campus Virtual GVC · Docente</b>
+          <small>&larr; Volver a mis cursos</small>
+        </div>
+      </a>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="ib" id="themeBtn" onclick="toggleTheme()" aria-label="Cambiar tema"></button>
+      <div class="me"><div class="av" id="mav"></div><div><b id="mn"></b><small>San Zenón, Magdalena</small></div></div>
+    </div>
+  </header>
+
+  <nav class="cd-subnav" aria-label="Secciones del curso docente">
+    <button class="cd-tab on" data-tab="curso" onclick="setTab('curso')">Curso</button>
+    <button class="cd-tab" data-tab="part" onclick="setTab('part')">Participantes</button>
+    <button class="cd-tab" data-tab="asis" onclick="setTab('asis')">Asistencia</button>
+    <button class="cd-tab" data-tab="notas" onclick="setTab('notas')">Calificaciones</button>
+    <button class="cd-tab" data-tab="alert" onclick="setTab('alert')">Alertas</button>
+  </nav>
+
+  <div class="cd-shell" id="cdShell">
+    <aside class="cd-left" id="cdLeft"></aside>
+    <main class="cd-main" id="cdMain"></main>
+    <aside class="cd-right" id="cdRight"></aside>
+  </div>
+
+  <div id="modalRoot"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const GRADO = params.get('grado') || '9°A';
+    const MATERIA = params.get('materia') || 'Matemáticas';
+    let curTab = 'curso';
+    let allCollapsed = false;
+    let secState = { gen: true, mat: true, tar: true };
+
+    let docItems = [
+      { grado: '6°A', tipo: 'Material', titulo: 'Guía de fracciones y decimales (PDF)', fecha: 'Publicado hoy', done: false },
+      { grado: '9°A', tipo: 'Material', titulo: 'Resumen de ecuaciones lineales y ejemplos', fecha: 'Periodo 3', done: false },
+      { grado: '9°A', tipo: 'Tarea', titulo: 'Taller práctico #3: Sistemas 2x2', fecha: 'Entrega: Viernes', done: false }
+    ];
+
+    function saveItems() {}
+
+    function toggleCourseLeft() {
+      const sh = document.getElementById('cdShell');
+      if (window.innerWidth <= 1120) sh.classList.toggle('left-open');
+      else sh.classList.toggle('left-off');
+    }
+
+    function autoHideLeft() {
+      const sh = document.getElementById('cdShell');
+      if (window.innerWidth <= 1120) sh.classList.remove('left-open');
+      else sh.classList.add('left-off');
+    }
+
+    function jumpTo(secKey) {
+      curTab = 'curso';
+      secState[secKey] = true;
+      updateTabButtons();
+      renderCourse();
+      autoHideLeft();
+      const el = document.getElementById('sec-' + secKey);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function setTab(t) {
+      curTab = t;
+      updateTabButtons();
+      renderCourse();
+    }
+
+    function updateTabButtons() {
+      document.querySelectorAll('.cd-tab').forEach(b => {
+        b.classList.toggle('on', b.getAttribute('data-tab') === curTab);
+      });
+    }
+
+    function toggleAllSec() {
+      allCollapsed = !allCollapsed;
+      secState = { gen: !allCollapsed, mat: !allCollapsed, tar: !allCollapsed };
+      renderCourse();
+    }
+
+    function toggleSec(k) {
+      secState[k] = !secState[k];
+      renderCourse();
+    }
+
+    function publicarRecurso() {
+      const tipo = document.getElementById('newTipo').value;
+      const tit = document.getElementById('newTit').value.trim();
+      if (!tit) { toast('Escribe un título primero'); return; }
+      docItems.unshift({ grado: GRADO, tipo, titulo: tit, fecha: 'Publicado recién', done: false });
+      saveItems();
+      toast('✓ ' + tipo + ' agregado a ' + GRADO);
+      renderCourse();
+    }
+
+    const ACTIVIDADES = ['Taller #1', 'Quiz U2', 'Trabajo grupal', 'Parcial'];
+    let actGrades = {};
+
+    function getActGrades(stuIdx, mIdx) {
+      const key = stuIdx + '_' + mIdx;
+      if (!actGrades[key]) {
+        const base = S[stuIdx].mat[mIdx];
+        const clampN = v => Math.min(5, Math.max(1, Math.round(v * 10) / 10));
+        actGrades[key] = [
+          clampN(base + 0.2),
+          clampN(base - 0.1),
+          clampN(base + 0.1),
+          clampN(base - 0.2)
+        ];
+      }
+      return actGrades[key];
+    }
+
+    function actualizarNotaAct(stuIdx, actIdx, val) {
+      const n = Math.min(5, Math.max(1, parseFloat(val) || 3));
+      const mIdx = Math.max(0, MATERIAS.indexOf(MATERIA));
+      const arr = getActGrades(stuIdx, mIdx);
+      arr[actIdx] = Math.round(n * 10) / 10;
+      actGrades[stuIdx + '_' + mIdx] = arr;
+
+      const prom = Math.round((arr.reduce((a, b) => a + b, 0) / arr.length) * 10) / 10;
+      S[stuIdx].mat[mIdx] = prom;
+      S[stuIdx].p = Math.round((S[stuIdx].mat.reduce((a, b) => a + b, 0) / S[stuIdx].mat.length) * 10) / 10;
+      saveState();
+      toast('✓ ' + ACTIVIDADES[actIdx] + ' actualizado · Promedio: ' + prom.toFixed(1));
+      renderCourse();
+    }
+
+    function marcarCurso(i, v) {
+      const s = S[i];
+      if (s.hoy === v) return;
+      if (v === 'A') {
+        s.hoy = 'A';
+        s.c++;
+        s.a = Math.max(0, s.a - 2);
+        send(s, 'Hola ' + s.ac + ', le escribimos de la ' + INSTITUTION_NAME + '. Le informamos que ' + s.n + ' (' + s.g + ') no asistió hoy a clase de ' + MATERIA + '. Si hay una justificación, responda este mensaje.', 'Inasistencia');
+      } else {
+        if (s.hoy === 'A') {
+          s.c = Math.max(0, s.c - 1);
+          s.a = Math.min(100, s.a + 2);
+        }
+        s.hoy = v;
+        saveState();
+      }
+      renderCourse();
+    }
+
+    function marcarRestantesCurso(indices) {
+      let count = 0;
+      indices.forEach(i => {
+        if (S[i].hoy === null) { S[i].hoy = 'P'; count++; }
+      });
+      if (count) {
+        saveState();
+        toast('✓ ' + count + ' estudiantes marcados como Presente');
+      }
+      renderCourse();
+    }
+
+    function simularRespuestaCurso() {
+      const lastOut = LOG.find(m => m.dir === 'out');
+      if (!lastOut) return;
+      const s = S[lastOut.idx >= 0 ? lastOut.idx : 0];
+      s.hoy = 'J';
+      s.c = Math.max(0, s.c - 1);
+      send(s, 'Buenos días profe, soy ' + s.ac + '. ' + s.n.split(' ')[0] + ' amaneció con malestar general, mañana lleva la excusa médica. Gracias por avisar.', 'Justificación recibida', 'in');
+      renderCourse();
+    }
+
+    function phoneCurso() {
+      const L = LOG.slice(0, 5).reverse();
+      const hasOut = LOG.some(m => m.dir === 'out');
+      return '<div class="phone" style="top:18px" aria-label="Vista previa de WhatsApp Business">'
+        + '<div class="ph-h"><div class="ph-av">WA</div><div><b>' + INSTITUTION_NAME + '</b><br><small style="opacity:.8">WhatsApp Business · En línea</small></div></div>'
+        + '<div class="ph-b">'
+        + (L.length
+          ? L.map(m => '<div class="bub ' + (m.dir === 'in' ? 'in' : '') + '">' + esc(m.txt) + '<small>' + (m.dir === 'in' ? esc(m.to) : 'Para ' + esc(m.tel)) + ' · ' + m.t + (m.dir === 'out' ? ' ✓✓' : '') + '</small></div>').join('')
+          : '<div class="em">Marca una inasistencia para enviar el aviso al acudiente.</div>')
+        + '</div>'
+        + (hasOut ? '<div class="ph-sim"><button onclick="simularRespuestaCurso()">Simular respuesta del acudiente</button></div>' : '')
+        + '</div>';
+    }
+
+    function renderLeft() {
+      document.getElementById('cdLeft').innerHTML =
+        '<div class="cd-left-hd"><b>Índice del curso</b><button class="fbtn" onclick="toggleCourseLeft()" aria-label="Cerrar">✕</button></div>'
+        + '<div class="idx-grp"><button class="idx-btn active" onclick="jumpTo(\'gen\')">General</button>'
+        + '<div class="idx-items"><button class="idx-it" onclick="setTab(\'asis\');autoHideLeft()">Asistencia</button><button class="idx-it" onclick="jumpTo(\'gen\')">Avisos</button></div></div>'
+        + '<div class="idx-grp"><button class="idx-btn" onclick="jumpTo(\'mat\')">Material de ayuda</button>'
+        + '<div class="idx-items"><button class="idx-it" onclick="jumpTo(\'mat\')">Guías y recursos</button></div></div>'
+        + '<div class="idx-grp"><button class="idx-btn" onclick="jumpTo(\'tar\')">Tareas y trabajos</button>'
+        + '<div class="idx-items"><button class="idx-it" onclick="jumpTo(\'tar\')">Actividades del periodo</button></div></div>';
+    }
+
+    function renderRight() {
+      document.getElementById('cdRight').innerHTML =
+        '<div class="rp-card"><b style="font-size:15px">Herramientas docentes</b>'
+        + '<div class="act-menu">'
+        + '<button class="act-link" onclick="setTab(\'asis\')">Tomar asistencia</button>'
+        + '<button class="act-link" onclick="jumpTo(\'mat\')">Subir material</button>'
+        + '<button class="act-link" onclick="jumpTo(\'tar\')">Asignar tarea</button>'
+        + '<button class="act-link" onclick="setTab(\'notas\')">Calificar trabajos</button>'
+        + '</div></div>'
+        + '<div class="cal" id="cal">' + buildCal() + '</div>';
+    }
+
+    function renderCourse() {
+      const items = docItems.map((it, idx) => ({ ...it, idx })).filter(it => it.grado === GRADO);
+      const mats = items.filter(it => it.tipo === 'Material');
+      const tars = items.filter(it => it.tipo === 'Tarea');
+      const stuList = S.map((s, i) => ({ s, i })).filter(o => o.s.g === GRADO);
+      const listToUse = stuList;
+
+      let h = '<h1 class="cd-title"><span>' + esc(MATERIA) + ' · ' + esc(GRADO) + ' (2026 - Periodo 3)</span>'
+        + '<span class="chip ok">Gestión Docente</span></h1>';
+
+      h += '<div class="cd-surface">';
+
+      if (curTab === 'curso') {
+        h += '<div class="cd-banner"><div class="cdb-left"><img src="assets/escudo.webp" alt="Escudo"><div><b>Campus Virtual</b><small>' + INSTITUTION_NAME + '</small></div></div>'
+          + '<div class="cdb-hexes"><div class="hex"><img src="assets/colegio.jpg" alt="Colegio"></div><div class="hex sm"><img src="assets/colegio.jpg" alt="Sede"></div></div></div>';
+
+        h += '<div class="cd-tools"><span style="font-size:13px;color:var(--mut);font-weight:700">Contenido y actividades del grado</span>'
+          + '<button class="link-btn" onclick="toggleAllSec()">' + (allCollapsed ? 'Expandir todo' : 'Colapsar todo') + '</button></div>';
+
+        h += '<div id="sec-gen" class="acc-sec ' + (secState.gen ? '' : 'closed') + '">'
+          + '<button class="acc-hd" onclick="toggleSec(\'gen\')"><span>General</span><span>' + (secState.gen ? '▾' : '▸') + '</span></button>'
+          + '<div class="acc-body">'
+          + '<div class="act-row"><div class="act-l"><div class="act-ic ic-asis"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg></div>'
+          + '<div><b>Asistencia del grado ' + esc(GRADO) + '</b><small>Registro diario y notificaciones a acudientes</small></div></div>'
+          + '<button class="pill s o" onclick="setTab(\'asis\')">Abrir asistencia</button></div>'
+          + '<div class="act-row"><div class="act-l"><div class="act-ic ic-aviso"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>'
+          + '<div><b>Avisos a acudientes</b><small>Historial de mensajes enviados por WhatsApp</small></div></div>'
+          + '<a class="pill s o" style="text-decoration:none" href="mensajes.html">Ver mensajes</a></div>'
+          + '</div></div>';
+
+        h += '<div id="sec-mat" class="acc-sec ' + (secState.mat ? '' : 'closed') + '">'
+          + '<button class="acc-hd" onclick="toggleSec(\'mat\')"><span>Material de ayuda (' + mats.length + ')</span><span>' + (secState.mat ? '▾' : '▸') + '</span></button>'
+          + '<div class="acc-body">'
+          + (mats.length ? mats.map(m =>
+            '<div class="act-row"><div class="act-l"><div class="act-ic ic-mat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></div>'
+            + '<div><b>' + esc(m.titulo) + '</b><small>' + esc(m.fecha) + '</small></div></div>'
+            + '<button class="pill s o" onclick="toast(\'📄 Abriendo material: ' + esc(m.titulo) + '\')">Ver material</button></div>'
+          ).join('') : '<div class="note" style="margin:8px 0">Aún no has subido material de ayuda en este grado.</div>')
+          + '</div></div>';
+
+        h += '<div id="sec-tar" class="acc-sec ' + (secState.tar ? '' : 'closed') + '">'
+          + '<button class="acc-hd" onclick="toggleSec(\'tar\')"><span>Tareas y trabajos (' + tars.length + ')</span><span>' + (secState.tar ? '▾' : '▸') + '</span></button>'
+          + '<div class="acc-body">'
+          + (tars.length ? tars.map(t =>
+            '<div class="act-row"><div class="act-l"><div class="act-ic ic-tar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>'
+            + '<div><b>' + esc(t.titulo) + '</b><small>' + esc(t.fecha) + '</small></div></div>'
+            + '<button class="pill s o" onclick="setTab(\'notas\')">Calificar</button></div>'
+          ).join('') : '<div class="note" style="margin:8px 0">No hay tareas asignadas en este grado.</div>')
+          + '</div></div>';
+
+        h += '<div style="margin-top:18px;padding:16px;border-radius:14px;background:var(--soft);border:1px solid var(--line)">'
+          + '<b style="font-size:14px;display:block;margin-bottom:8px">Publicar nuevo material o tarea en ' + esc(GRADO) + '</b>'
+          + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
+          + '<select id="newTipo" style="width:auto"><option value="Material">Material de ayuda</option><option value="Tarea">Tarea / Trabajo</option></select>'
+          + '<input id="newTit" type="text" placeholder="Título de la guía o tarea..." style="flex:1;min-width:200px;padding:8px 12px;border-radius:11px;border:1px solid var(--line);font:inherit">'
+          + '<button class="pill s" onclick="publicarRecurso()">Publicar</button>'
+          + '</div></div>';
+      }
+
+      if (curTab === 'asis') {
+        const idxs = listToUse.map(o => o.i);
+        const cntP = listToUse.filter(o => o.s.hoy === 'P').length;
+        const cntA = listToUse.filter(o => o.s.hoy === 'A').length;
+        const cntJ = listToUse.filter(o => o.s.hoy === 'J').length;
+        const cntN = listToUse.filter(o => !o.s.hoy).length;
+
+        h += '<h2 style="margin-top:0"><span>Asistencia · ' + esc(GRADO) + ' (' + new Date().toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' }) + ')</span>'
+          + '<button class="pill s o" onclick="marcarRestantesCurso([' + idxs.join(',') + '])">✓ Marcar restantes presentes</button></h2>';
+
+        h += '<div class="asis-stats">'
+          + '<div class="asis-stat st-p"><span>Presentes</span><b>' + cntP + '</b></div>'
+          + '<div class="asis-stat st-a"><span>Ausentes</span><b>' + cntA + '</b></div>'
+          + '<div class="asis-stat st-j"><span>Justificadas</span><b>' + cntJ + '</b></div>'
+          + '<div class="asis-stat"><span>Sin marcar</span><b>' + cntN + '</b></div>'
+          + '</div>';
+
+        h += '<div class="split"><div>';
+        listToUse.forEach(o => {
+          const s = o.s, i = o.i, x = risk(s);
+          const rowCls = s.hoy === 'P' ? 'is-p' : s.hoy === 'A' ? 'is-a' : s.hoy === 'J' ? 'is-j' : '';
+          const barCol = s.a < 80 ? 'var(--hi)' : s.a < 90 ? 'var(--mid)' : 'var(--ok)';
+          h += '<div class="asis-row ' + rowCls + '">'
+            + '<div class="row-l"><div class="av l' + x.l + '">' + s.n.split(' ').map(w => w[0]).slice(0, 2).join('') + '</div>'
+            + '<div class="who"><a href="javascript:void(0)" class="who-link" onclick="openModal(' + i + ')"><b>' + esc(s.n) + '</b></a>'
+            + '<small>Asistencia acumulada: <b>' + s.a + '%</b></small>'
+            + '<div class="asis-bar"><i style="width:' + s.a + '%;background:' + barCol + '"></i></div>'
+            + '</div></div>'
+            + '<div class="seg-grp">'
+            + '<button class="seg-btn ' + (s.hoy === 'P' ? 'on-p' : '') + '" onclick="marcarCurso(' + i + ',\'P\')">Presente</button>'
+            + '<button class="seg-btn ' + (s.hoy === 'A' ? 'on-a' : '') + '" onclick="marcarCurso(' + i + ',\'A\')">Ausente</button>'
+            + '<button class="seg-btn ' + (s.hoy === 'J' ? 'on-j' : '') + '" onclick="marcarCurso(' + i + ',\'J\')">Justificada</button>'
+            + '</div></div>';
+        });
+        h += '</div>' + phoneCurso() + '</div>';
+      }
+
+      if (curTab === 'part') {
+        h += '<h2 style="margin-top:0">Estudiantes de ' + esc(GRADO) + '</h2>';
+        listToUse.forEach(o => {
+          const x = risk(o.s);
+          h += '<div class="row"><div class="row-l"><div class="av l' + x.l + '">' + o.s.n.split(' ').map(w => w[0]).slice(0, 2).join('') + '</div>'
+            + '<div class="who"><b>' + esc(o.s.n) + '</b><small>Acudiente: ' + esc(o.s.ac) + ' · Asistencia: ' + o.s.a + '%</small></div></div>'
+            + '<button class="pill s o" onclick="openModal(' + o.i + ')">Ver ficha</button></div>';
+        });
+      }
+
+      if (curTab === 'notas') {
+        const mIdx = Math.max(0, MATERIAS.indexOf(MATERIA));
+        h += '<h2 style="margin-top:0"><span>Calificaciones por actividad · ' + esc(GRADO) + ' (' + esc(MATERIA) + ')</span>'
+          + '<span class="chip">' + listToUse.length + ' estudiantes del grado</span></h2>';
+        if (!listToUse.length) {
+          h += '<div class="note">No hay estudiantes registrados en el grado ' + esc(GRADO) + '.</div>';
+        } else {
+          const sumActs = [0, 0, 0, 0];
+          let sumProm = 0;
+          h += '<div style="overflow-x:auto"><table class="grade-tbl"><thead><tr><th>Estudiante</th>'
+            + ACTIVIDADES.map(a => '<th>' + esc(a) + '</th>').join('')
+            + '<th>Promedio</th><th>Estado</th></tr></thead><tbody>';
+          listToUse.forEach(o => {
+            const arr = getActGrades(o.i, mIdx);
+            const prom = Math.round((arr.reduce((a, b) => a + b, 0) / arr.length) * 10) / 10;
+            arr.forEach((v, idx) => { sumActs[idx] += v; });
+            sumProm += prom;
+            h += '<tr><td><b>' + esc(o.s.n) + '</b></td>'
+              + arr.map((v, aIdx) =>
+                '<td><input class="grade-inp" type="number" min="1" max="5" step="0.1" value="' + v.toFixed(1) + '" onchange="actualizarNotaAct(' + o.i + ',' + aIdx + ',this.value)"></td>'
+              ).join('')
+              + '<td><b style="font-size:15px;color:' + (prom < 3 ? 'var(--hi)' : prom < 3.5 ? 'var(--mid)' : 'var(--ok)') + '">' + prom.toFixed(1) + '</b></td>'
+              + '<td><span class="chip ' + (prom < 3 ? 'hi' : prom < 3.5 ? 'mid' : 'ok') + '">' + (prom < 3 ? 'Bajo' : prom < 3.5 ? 'Básico' : 'Aprobado') + '</span></td></tr>';
+          });
+          const nLen = listToUse.length;
+          h += '</tbody><tfoot><tr style="background:var(--soft);font-weight:800"><td>Promedio del grado</td>'
+            + sumActs.map(s => '<td>' + (s / nLen).toFixed(1) + '</td>').join('')
+            + '<td style="color:var(--g)">' + (sumProm / nLen).toFixed(1) + '</td><td></td></tr></tfoot></table></div>';
+        }
+      }
+
+      if (curTab === 'alert') {
+        h += '<h2 style="margin-top:0">Alertas tempranas en ' + esc(GRADO) + '</h2>';
+        listToUse.forEach(o => {
+          const x = risk(o.s);
+          h += '<div class="row"><div class="who"><b>' + esc(o.s.n) + '</b><div class="chips">'
+            + (x.f.length ? x.f.map(f => '<span class="chip ' + (x.l === 2 ? 'hi' : 'mid') + '">' + f + '</span>').join('') : '<span class="chip ok">Sin alertas</span>')
+            + '</div></div><button class="pill s o" onclick="openModal(' + o.i + ')">Gestionar</button></div>';
+        });
+      }
+
+      h += '</div>';
+      document.getElementById('cdMain').innerHTML = h;
+    }
+
+    const L = { dir: ['Rectoría', 'RE'], pro: ['Prof. Carlos', 'DC'], est: ['Prof. Carlos', 'DC'] }[rol];
+    document.getElementById('mn').textContent = localStorage.getItem('gvc_name') || L[0];
+    document.getElementById('mav').textContent = L[1];
+    applySavedTheme();
+    renderLeft();
+    renderRight();
+    renderCourse();
+  </script>
+</body>
+</html>

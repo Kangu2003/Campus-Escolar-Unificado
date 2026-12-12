@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Mi resumen · Campus Virtual I.E.D. Gerardo Valencia Cano</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/estudiante.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sb" id="sb"></aside>
+    <main>
+      <div class="top" id="topbar"></div>
+      <div id="app"></div>
+    </main>
+    <aside class="rp" id="rp"></aside>
+  </div>
+  <div id="modalRoot"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    function addDaysISO(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+
+    let estTasks = [
+      { id: 'tk1', materia: 'Matemáticas', titulo: 'Taller de ecuaciones lineales #3', due: addDaysISO(0), done: false },
+      { id: 'tk2', materia: 'Lengua Castellana', titulo: 'Ensayo argumentativo (2 páginas)', due: addDaysISO(1), done: false },
+      { id: 'tk3', materia: 'Ciencias Naturales', titulo: 'Informe de laboratorio: Célula vegetal', due: addDaysISO(3), done: false },
+      { id: 'tk4', materia: 'Inglés', titulo: 'Presentación oral: Daily Routines', due: addDaysISO(6), done: false }
+    ];
+    let taskFilter = 'pending';
+
+    function saveEstTasks() {}
+
+    function toggleEstTask(id) {
+      const t = estTasks.find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      saveEstTasks();
+      if (t.done) toast('✓ Actividad marcada como entregada');
+      renderEstudiante();
+    }
+
+    function getDueMeta(dueStr) {
+      const hoy = new Date();
+      hoy.setHours(0, 0, 0, 0);
+      const due = new Date(dueStr + 'T00:00:00');
+      const diff = Math.round((due - hoy) / 86400000);
+      const fechaFmt = due.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' });
+
+      if (diff < 0) return { diff, cls: 'p-alta', chip: 'hi', prio: 'Urgente · Vencida', label: 'Venció el ' + fechaFmt };
+      if (diff === 0) return { diff, cls: 'p-alta', chip: 'hi', prio: 'Alta prioridad · Vence hoy', label: 'Hoy, ' + fechaFmt };
+      if (diff === 1) return { diff, cls: 'p-alta', chip: 'hi', prio: 'Alta prioridad · Vence mañana', label: 'Mañana, ' + fechaFmt };
+      if (diff <= 3) return { diff, cls: 'p-media', chip: 'mid', prio: 'Prioridad media · Próxima', label: 'En ' + diff + ' días (' + fechaFmt + ')' };
+      return { diff, cls: 'p-baja', chip: 'ok', prio: 'Normal · A tiempo', label: 'En ' + diff + ' días (' + fechaFmt + ')' };
+    }
+
+    function cambiarEstudiante(idx) {
+      me = idx;
+      saveState();
+      renderAll();
+    }
+
+    function renderEstudiante() {
+      const R = S.map(risk);
+      const s = S[me], x = R[me];
+      const aprobadas = s.mat.filter(v => v >= 3.0).length;
+      const enRiesgo = s.mat.filter(v => v < 3.0).length;
+      const dashLen = Math.round((s.a / 100) * 251.2);
+
+      let h = '<div class="hero"><div><span class="hero-badge">🎓 Portal del Estudiante · Resumen General</span>'
+        + '<h1>Hola, ' + esc(s.n.split(' ')[0]) + '</h1>'
+        + '<p>' + (x.l ? 'Estamos pendientes de ti: ' + x.f.join(', ') + '. Habla con tu director de grupo y armen juntos un plan de apoyo.' : 'Vas muy bien en tu año escolar. ¡Sigue así!') + '</p>'
+        + '<div class="hero-acts">'
+        + '<select class="est-select" onchange="cambiarEstudiante(+this.value)" aria-label="Ver como estudiante">'
+        + S.map((q, i) => '<option value="' + i + '"' + (i === me ? ' selected' : '') + '>' + esc(q.n) + ' (' + q.g + ')</option>').join('')
+        + '</select>'
+        + '<a class="pill" style="text-decoration:none" href="materias.html">Ver materias</a>'
+        + '<a class="pill w" style="text-decoration:none" href="notas.html">Boletín de notas</a>'
+        + '</div></div><img src="' + CREST_SRC + '" alt="Escudo institucional"></div>';
+
+      h += '<div class="kp">'
+        + '<div class="k clk" onclick="window.location.href=\'notas.html\'"><div class="k-ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div><div><b>' + s.p.toFixed(1) + '</b><span>Promedio general</span></div></div>'
+        + '<div class="k"><div class="k-ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg></div><div><b>' + s.a + '%</b><span>Asistencia</span></div></div>'
+        + '<div class="k' + (s.c > 1 ? ' h' : '') + '"><div class="k-ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg></div><div><b>' + s.c + '</b><span>Faltas seguidas</span></div></div>'
+        + '<div class="k clk" onclick="window.location.href=\'materias.html\'"><div class="k-ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></div><div><b>' + aprobadas + '/' + MATERIAS.length + '</b><span>Materias al día</span></div></div></div>';
+
+      h += '<h2><span>Cómo vas este periodo</span><a href="notas.html" style="font-size:13px;color:var(--g);font-weight:800;text-decoration:none">Ver detalle por periodo &rarr;</a></h2>';
+      h += '<div class="est-dash">'
+        + '<div class="dash-card"><div class="dash-title"><span>Desempeño por materia</span><span style="font-size:12px;color:var(--mut);font-weight:600">Escala 1.0 - 5.0</span></div>'
+        + '<div class="m-chart">'
+        + MATERIAS.map((m, idx) => {
+          const v = s.mat[idx];
+          const col = v < 3 ? 'linear-gradient(180deg,#ef4444,var(--hi))' : v < 3.5 ? 'linear-gradient(180deg,#fbbf24,var(--y))' : 'linear-gradient(180deg,#22c55e,var(--g))';
+          return '<div class="m-col"><div class="m-bar" style="height:' + Math.round((v / 5) * 132) + 'px;background:' + col + '"><em>' + v.toFixed(1) + '</em></div></div>';
+        }).join('')
+        + '</div><div class="m-lbl">' + MATERIAS.map(m => '<span title="' + m + '">' + m.split(' ')[0] + '</span>').join('') + '</div></div>'
+        + '<div class="dash-card"><div class="dash-title"><span>Estado académico y asistencia</span><span class="chip ' + (x.l === 2 ? 'hi' : x.l === 1 ? 'mid' : 'ok') + '">' + (x.l === 2 ? 'Alerta' : x.l === 1 ? 'Observación' : 'Óptimo') + '</span></div>'
+        + '<div class="est-donut-wrap"><div class="est-donut-center"><svg class="est-donut-svg" viewBox="0 0 100 100">'
+        + '<circle cx="50" cy="50" r="40" fill="none" stroke="var(--line)" stroke-width="13"/>'
+        + '<circle cx="50" cy="50" r="40" fill="none" stroke="' + (s.a < 80 ? 'var(--hi)' : s.a < 90 ? 'var(--mid)' : 'var(--g)') + '" stroke-width="13" stroke-linecap="round" stroke-dasharray="' + dashLen + ' 251.2"/>'
+        + '</svg><div class="est-donut-txt"><b>' + s.a + '%</b><small>Asistencia</small></div></div>'
+        + '<div class="est-stats">'
+        + '<div class="est-stat"><span>Curso</span><b>' + s.g + '</b></div>'
+        + '<div class="est-stat"><span>Aprobadas</span><b style="color:var(--ok)">' + aprobadas + '</b></div>'
+        + '<div class="est-stat"><span>Por mejorar</span><b style="color:' + (enRiesgo ? 'var(--hi)' : 'var(--mut)') + '">' + enRiesgo + '</b></div>'
+        + '</div></div></div></div>';
+
+      // Solo tareas pendientes ordenadas por proximidad de vencimiento
+      const pendingTasks = estTasks
+        .filter(t => !t.done)
+        .map(t => ({ ...t, meta: getDueMeta(t.due) }))
+        .sort((a, b) => a.meta.diff - b.meta.diff);
+
+      const urgentesCount = pendingTasks.filter(t => t.meta.diff <= 1).length;
+      const visibles = taskFilter === 'urgent'
+        ? pendingTasks.filter(t => t.meta.diff <= 1)
+        : pendingTasks;
+
+      h += '<h2><span>Tareas y actividades pendientes</span>'
+        + '<span class="chip ' + (urgentesCount ? 'hi' : 'ok') + '">' + urgentesCount + ' próximas a vencer</span></h2>';
+
+      h += '<div class="task-legend">'
+        + '<span><i style="background:var(--hi)"></i>Rojo: Urgente (&le; 1 día)</span>'
+        + '<span><i style="background:var(--mid)"></i>Ámbar: Próxima (2-3 días)</span>'
+        + '<span><i style="background:var(--ok)"></i>Verde: A tiempo (&gt; 3 días)</span>'
+        + '</div>';
+
+      h += '<div class="fbar">'
+        + [['pending', 'Todas las pendientes (' + pendingTasks.length + ')'], ['urgent', 'Solo urgentes (' + urgentesCount + ')']].map(f =>
+          '<button class="fbtn ' + (taskFilter === f[0] ? 'on' : '') + '" onclick="taskFilter=\'' + f[0] + '\';renderEstudiante()">' + f[1] + '</button>'
+        ).join('') + '</div>';
+
+      if (!visibles.length) {
+        h += '<div class="note">¡Al día! No tienes tareas pendientes en esta vista.</div>';
+      } else {
+        h += '<div class="task-grid">';
+        visibles.forEach(t => {
+          h += '<div class="task-card">'
+            + '<div class="task-cov ' + t.meta.cls + '">'
+            + '<span>' + t.meta.prio + '</span>'
+            + '<span class="task-cov-tag">' + t.meta.label + '</span>'
+            + '</div>'
+            + '<div class="task-body">'
+            + '<div class="task-mat">' + esc(t.materia) + '</div>'
+            + '<b>' + esc(t.titulo) + '</b>'
+            + '<div class="task-due">Vence: ' + t.meta.label + '</div>'
+            + '<div class="task-acts">'
+            + '<a class="pill s o" style="text-decoration:none" href="aula-estudiante.html?grado=' + encodeURIComponent(s.g) + '&materia=' + encodeURIComponent(t.materia) + '">Ir a materia</a>'
+            + '<button class="pill s" onclick="toggleEstTask(\'' + t.id + '\')">Marcar entregada</button>'
+            + '</div></div></div>';
+        });
+        h += '</div>';
+      }
+
+      h += '<h2>Avisos enviados a tu acudiente</h2>';
+      const M = LOG.filter(m => m.est === s.n);
+      h += M.length
+        ? M.map(m => '<div class="row"><div class="who"><b>' + esc(m.tipo) + '</b> · ' + m.t + '<div style="margin-top:4px">' + esc(m.txt) + '</div></div></div>').join('')
+        : '<div class="note">Sin avisos recientes para tu acudiente.</div>';
+
+      document.getElementById('app').innerHTML = h;
+    }
+
+    initShell('estudiante.html', renderEstudiante);
+  </script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Boletines PDF · Campus Virtual I.E.D. Gerardo Valencia Cano</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/boletines.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sb" id="sb"></aside>
+    <main>
+      <div class="top" id="topbar"></div>
+      <div id="app"></div>
+    </main>
+    <aside class="rp" id="rp"></aside>
+  </div>
+  <div id="modalRoot"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    const urlP = new URLSearchParams(window.location.search);
+    let selIdx = urlP.has('idx') ? Number(urlP.get('idx')) : 0;
+    if (isNaN(selIdx) || !S[selIdx]) selIdx = 0;
+
+    let bolMode = 'single'; // 'single' | 'grade'
+    let bolGrade = S[selIdx] ? S[selIdx].g : cursos()[0];
+
+    function clampNota(v) {
+      return Math.min(5, Math.max(1, Math.round(v * 10) / 10));
+    }
+
+    function getNotasPeriodos(s) {
+      return MATERIAS.map((m, idx) => {
+        const p3 = s.mat[idx];
+        const p1 = clampNota(p3 + ((idx % 3) - 1) * 0.2);
+        const p2 = clampNota(p3 + (((idx + 1) % 3) - 1) * 0.15);
+        const def = Math.round(((p1 + p2 + p3) / 3) * 10) / 10;
+        return { materia: m, p1, p2, p3, def };
+      });
+    }
+
+    function nivelInfo(v) {
+      if (v >= 4.5) return { txt: 'Superior', cls: 'lv-sup', nCls: 'n-ok' };
+      if (v >= 4.0) return { txt: 'Alto', cls: 'lv-alt', nCls: 'n-ok' };
+      if (v >= 3.0) return { txt: 'Básico', cls: 'lv-bas', nCls: 'n-mid' };
+      return { txt: 'Bajo', cls: 'lv-baj', nCls: 'n-hi' };
+    }
+
+    function asistInfo(a) {
+      if (a >= 92) return { txt: 'Asistencia óptima', sub: 'Cumple con la meta institucional (≥92%)', col: '#15803d' };
+      if (a >= 80) return { txt: 'Asistencia en observación', sub: 'Requiere seguimiento preventivo en aula', col: '#d97706' };
+      return { txt: 'Asistencia crítica', sub: 'Por debajo del umbral mínimo escolar (<80%)', col: '#dc2626' };
+    }
+
+    function buildBoletinSheet(s) {
+      const x = risk(s);
+      const notas = getNotasPeriodos(s);
+      const promP1 = (notas.reduce((a, b) => a + b.p1, 0) / notas.length).toFixed(1);
+      const promP2 = (notas.reduce((a, b) => a + b.p2, 0) / notas.length).toFixed(1);
+      const promP3 = (notas.reduce((a, b) => a + b.p3, 0) / notas.length).toFixed(1);
+      const promAcum = Number((notas.reduce((a, b) => a + b.def, 0) / notas.length).toFixed(1));
+      const nivAcum = nivelInfo(promAcum);
+      const aInfo = asistInfo(s.a);
+      const ringDash = Math.round((s.a / 100) * 188.4);
+      const faltasTot = Math.max(s.c, Math.round((100 - s.a) * 0.45));
+      const hoyStr = new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
+
+      const alertCls = x.l === 2 ? 'al-hi' : x.l === 1 ? 'al-mid' : 'al-ok';
+      const alertDot = x.l === 2 ? '#dc2626' : x.l === 1 ? '#d97706' : '#16a34a';
+      const alertTitle = x.l === 2
+        ? 'Riesgo Alto · Requiere intervención inmediata'
+        : x.l === 1
+          ? 'En Observación · Seguimiento preventivo'
+          : 'Sin alertas tempranas activas';
+
+      return '<article class="bol-sheet">'
+        + '<header class="bs-band">'
+        + '<img src="' + CREST_SRC + '" alt="Escudo institucional">'
+        + '<div class="bs-inst">'
+        + '<b>INSTITUCIÓN EDUCATIVA DEPARTAMENTAL GERARDO VALENCIA CANO</b>'
+        + '<small>San Zenón, Magdalena · Estudio y Trabajo · NIT 819.002.415-3</small>'
+        + '</div>'
+        + '<div class="bs-doc"><b>Boletín Académico</b><small>Periodo 3 de 4 · 2026</small></div>'
+        + '</header>'
+
+        + '<div class="bs-body">'
+        + '<div class="bs-student">'
+        + '<div><span>Estudiante</span><b>' + esc(s.n) + '</b></div>'
+        + '<div><span>Grado / Jornada</span><b>' + esc(s.g) + ' · Mañana</b></div>'
+        + '<div><span>Acudiente</span><b>' + esc(s.ac) + '</b></div>'
+        + '<div><span>Promedio Acumulado</span><b class="' + nivAcum.nCls + '">' + promAcum.toFixed(1) + ' (' + nivAcum.txt + ')</b></div>'
+        + '</div>'
+
+        + '<div class="bs-sec-t">Desempeño por asignaturas</div>'
+        + '<table class="bs-tbl"><thead><tr>'
+        + '<th>Asignatura</th><th>P1</th><th>P2</th><th>P3</th><th>Acumulado</th><th>Desempeño</th>'
+        + '</tr></thead><tbody>'
+        + notas.map(n => {
+          const nv = nivelInfo(n.def);
+          return '<tr><td>' + esc(n.materia) + '</td>'
+            + '<td>' + n.p1.toFixed(1) + '</td>'
+            + '<td>' + n.p2.toFixed(1) + '</td>'
+            + '<td>' + n.p3.toFixed(1) + '</td>'
+            + '<td class="' + nv.nCls + '">' + n.def.toFixed(1) + '</td>'
+            + '<td><span class="bs-lvl ' + nv.cls + '">' + nv.txt + '</span></td></tr>';
+        }).join('')
+        + '</tbody><tfoot><tr>'
+        + '<td>Promedio General</td><td>' + promP1 + '</td><td>' + promP2 + '</td><td>' + promP3 + '</td>'
+        + '<td class="' + nivAcum.nCls + '">' + promAcum.toFixed(1) + '</td>'
+        + '<td><span class="bs-lvl ' + nivAcum.cls + '">' + nivAcum.txt + '</span></td>'
+        + '</tr></tfoot></table>'
+
+        + '<div class="bs-grid2">'
+        + '<div class="bs-card">'
+        + '<div class="bs-sec-t">Nivel de asistencia a clases</div>'
+        + '<div class="bs-att-top">'
+        + '<div class="bs-ring"><svg viewBox="0 0 72 72">'
+        + '<circle cx="36" cy="36" r="30" fill="none" stroke="#e2e8f0" stroke-width="7"/>'
+        + '<circle cx="36" cy="36" r="30" fill="none" stroke="' + aInfo.col + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + ringDash + ' 188.4"/>'
+        + '</svg><b style="color:' + aInfo.col + '">' + s.a + '%</b></div>'
+        + '<div class="bs-att-lbl"><b style="color:' + aInfo.col + '">' + aInfo.txt + '</b><small>' + aInfo.sub + '</small></div>'
+        + '</div>'
+        + '<div class="bs-att-stats">'
+        + '<div><span>Asistencia</span><b style="color:' + aInfo.col + '">' + s.a + '%</b></div>'
+        + '<div><span>Faltas seguidas</span><b style="color:' + (s.c >= 2 ? '#dc2626' : '#0f172a') + '">' + s.c + '</b></div>'
+        + '<div><span>Inasist. periodo</span><b>' + faltasTot + '</b></div>'
+        + '</div></div>'
+
+        + '<div class="bs-card">'
+        + '<div class="bs-sec-t">Anotaciones de alertas tempranas</div>'
+        + '<div class="bs-alert-state ' + alertCls + '"><i class="bs-dot" style="background:' + alertDot + '"></i><span>' + alertTitle + '</span></div>'
+        + (x.f.length
+          ? '<ul class="bs-alert-list">' + x.f.map(f => '<li><i style="background:' + alertDot + '"></i><span>' + esc(f) + '</span></li>').join('') + '</ul>'
+          : '<div style="font-size:12.5px;color:#166534;margin-bottom:8px">El estudiante no presenta anotaciones de riesgo académico ni de inasistencia.</div>')
+        + '<div class="bs-alert-note">'
+        + (s.cita
+          ? '<b>Cita agendada con orientación:</b> ' + new Date(s.cita).toLocaleDateString('es-CO', { day: 'numeric', month: 'long' }) + '.'
+          : (x.l ? '<b>Acción sugerida:</b> Convocar al acudiente (' + esc(s.tel) + ') para firmar compromiso académico.' : '<b>Seguimiento:</b> Continuar acompañamiento regular en aula.'))
+        + '</div></div>'
+        + '</div>'
+
+        + '<div class="bs-obs"><b>Observación de Rectoría y Orientación Escolar:</b> '
+        + (x.l === 2
+          ? 'Se registra anotación prioritaria de alerta temprana. Se solicita asistencia del acudiente a orientación escolar para establecer plan de refuerzo y seguimiento semanal.'
+          : x.l === 1
+            ? 'El estudiante requiere acompañamiento preventivo en las asignaturas en observación para fortalecer su desempeño antes del cierre del año lectivo.'
+            : 'Felicitaciones. El estudiante demuestra compromiso académico, cumplimiento en su asistencia y excelente desempeño general durante el periodo.')
+        + '</div>'
+
+        + '<div class="bs-signs">'
+        + '<div><div class="bs-line">Rectoría</div><small>I.E.D. Gerardo Valencia Cano</small></div>'
+        + '<div><div class="bs-line">Coordinación Académica</div><small>San Zenón, Magdalena</small></div>'
+        + '<div><div class="bs-line">' + esc(s.ac) + '</div><small>Firma del Acudiente</small></div>'
+        + '</div></div>'
+
+        + '<footer class="bs-foot"><span>Emitido el ' + hoyStr + '</span><span>Escala SIEE: Bajo (1.0-2.9) · Básico (3.0-3.9) · Alto (4.0-4.4) · Superior (4.5-5.0)</span></footer>'
+        + '</article>';
+    }
+
+    function imprimirBoletines(count) {
+      toast('Preparando ' + count + (count === 1 ? ' boletín' : ' boletines') + ' para guardar en PDF...');
+      setTimeout(() => window.print(), 200);
+    }
+
+    function setBolMode(mode) {
+      bolMode = mode;
+      renderBoletines();
+    }
+
+    function setBolGrade(g) {
+      bolGrade = g;
+      const inGrade = S.map((s, i) => ({ s, i })).filter(o => o.s.g === bolGrade);
+      if (inGrade.length) selIdx = inGrade[0].i;
+      renderBoletines();
+    }
+
+    function renderBoletines() {
+      const grados = cursos();
+      if (!grados.includes(bolGrade)) bolGrade = grados[0];
+      const gradeStudents = S.map((s, i) => ({ s, i })).filter(o => o.s.g === bolGrade);
+      if (bolMode === 'single' && !gradeStudents.some(o => o.i === selIdx) && gradeStudents.length) {
+        selIdx = gradeStudents[0].i;
+      }
+
+      const targets = bolMode === 'grade'
+        ? gradeStudents.map(o => o.s)
+        : [S[selIdx] || S[0]];
+
+      const promLote = (targets.reduce((a, s) => a + s.p, 0) / (targets.length || 1)).toFixed(1);
+      const asistLote = Math.round(targets.reduce((a, s) => a + s.a, 0) / (targets.length || 1));
+      const alertasLote = targets.filter(s => risk(s).l > 0).length;
+
+      let h = '<h2 class="no-print"><span>Generador de Boletines Oficiales</span>'
+        + '<button class="pill s" onclick="imprimirBoletines(' + targets.length + ')">⬇ '
+        + (bolMode === 'grade' ? 'Imprimir grado ' + esc(bolGrade) + ' (' + targets.length + ' PDF)' : 'Descargar Boletín PDF')
+        + '</button></h2>';
+
+      h += '<div class="bol-bar no-print">'
+        + '<div class="bol-field"><label>Modo de generación</label><div class="bol-mode">'
+        + '<button type="button" class="' + (bolMode === 'single' ? 'on' : '') + '" onclick="setBolMode(\'single\')">Individual</button>'
+        + '<button type="button" class="' + (bolMode === 'grade' ? 'on' : '') + '" onclick="setBolMode(\'grade\')">Grado completo</button>'
+        + '</div></div>'
+        + '<div class="bol-field"><label for="bolGr">Grado</label><select id="bolGr" onchange="setBolGrade(this.value)">'
+        + grados.map(g => '<option value="' + g + '"' + (g === bolGrade ? ' selected' : '') + '>Grado ' + g + ' (' + S.filter(x => x.g === g).length + ' est.)</option>').join('')
+        + '</select></div>'
+        + (bolMode === 'single'
+          ? '<div class="bol-field"><label for="bolSt">Estudiante</label><select id="bolSt" onchange="selIdx=+this.value;renderBoletines()">'
+            + gradeStudents.map(o => '<option value="' + o.i + '"' + (o.i === selIdx ? ' selected' : '') + '>' + esc(o.s.n) + '</option>').join('')
+            + '</select></div>'
+          : '')
+        + '<div class="bol-actions"><button class="pill s o" onclick="imprimirBoletines(' + targets.length + ')">Imprimir / Guardar PDF</button></div>'
+        + '</div>';
+
+      h += '<div class="bol-summary no-print">'
+        + '<div class="bol-sum-it"><span>Boletines listos</span><b>' + targets.length + '</b></div>'
+        + '<div class="bol-sum-it"><span>Promedio</span><b style="color:var(--g)">' + promLote + '</b></div>'
+        + '<div class="bol-sum-it"><span>Asistencia media</span><b>' + asistLote + '%</b></div>'
+        + '<div class="bol-sum-it"><span>Con alertas tempranas</span><b style="color:' + (alertasLote ? 'var(--hi)' : 'var(--ok)') + '">' + alertasLote + '</b></div>'
+        + '</div>';
+
+      h += '<div class="bol-stack">' + targets.map(buildBoletinSheet).join('') + '</div>';
+
+      document.getElementById('app').innerHTML = h;
+    }
+
+    initShell('boletines.html', renderBoletines);
+  </script>
+</body>
+</html>

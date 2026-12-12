@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Materias · Campus Virtual I.E.D. Gerardo Valencia Cano</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/materias.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sb" id="sb"></aside>
+    <main>
+      <div class="top" id="topbar"></div>
+      <div id="app"></div>
+    </main>
+    <aside class="rp" id="rp"></aside>
+  </div>
+  <div id="modalRoot"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    const DOCENTES = [
+      'Prof. Carlos Mendoza',
+      'Prof. Laura Gómez',
+      'Prof. Andrés Ospina',
+      'Prof. Diana Navarro',
+      'Prof. Miguel Pérez'
+    ];
+    let estFilter = 'all';
+    let estQuery = '';
+    let estSort = 'ord';
+    let estView = 'card';
+
+    function verDetalleMateria(nombre, nota, doc) {
+      const estado = nota < 3 ? 'Requiere plan de apoyo' : nota < 3.5 ? 'En observación' : 'Desempeño satisfactorio';
+      toast('📚 ' + nombre + ' (' + doc + ') · Nota: ' + nota.toFixed(1) + ' · ' + estado);
+    }
+
+    function renderMaterias() {
+      const s = S[me];
+      const qGlobal = Q.trim().toLowerCase();
+      const qLocal = estQuery.trim().toLowerCase();
+
+      let mats = MATERIAS.map((m, idx) => ({
+        name: m,
+        doc: DOCENTES[idx],
+        val: s.mat[idx],
+        pat: idx % 5
+      }));
+
+      if (estFilter === 'risk') mats = mats.filter(m => m.val < 3.5);
+      if (estFilter === 'ok') mats = mats.filter(m => m.val >= 3.5);
+      if (qLocal || qGlobal) {
+        const q = qLocal || qGlobal;
+        mats = mats.filter(m => m.name.toLowerCase().includes(q) || m.doc.toLowerCase().includes(q));
+      }
+      if (estSort === 'nota') mats.sort((a, b) => b.val - a.val);
+      if (estSort === 'az') mats.sort((a, b) => a.name.localeCompare(b.name));
+
+      let h = '<h2><span>Mis materias · ' + esc(s.n) + ' (' + s.g + ')</span><a href="notas.html" class="pill s o" style="text-decoration:none">Ver notas por periodo &rarr;</a></h2>';
+
+      h += '<div class="est-toolbar">'
+        + '<select aria-label="Filtrar materias" onchange="estFilter=this.value;renderMaterias()">'
+        + '<option value="all"' + (estFilter === 'all' ? ' selected' : '') + '>Todos</option>'
+        + '<option value="ok"' + (estFilter === 'ok' ? ' selected' : '') + '>Aprobadas (&ge;3.5)</option>'
+        + '<option value="risk"' + (estFilter === 'risk' ? ' selected' : '') + '>En seguimiento (&lt;3.5)</option>'
+        + '</select>'
+        + '<input type="text" placeholder="Buscar asignatura o docente..." value="' + esc(estQuery) + '" oninput="estQuery=this.value;renderMaterias()">'
+        + '<select aria-label="Ordenar materias" onchange="estSort=this.value;renderMaterias()">'
+        + '<option value="ord"' + (estSort === 'ord' ? ' selected' : '') + '>Orden del plan</option>'
+        + '<option value="nota"' + (estSort === 'nota' ? ' selected' : '') + '>Mayor nota</option>'
+        + '<option value="az"' + (estSort === 'az' ? ' selected' : '') + '>Nombre A-Z</option>'
+        + '</select>'
+        + '<select aria-label="Modo de vista" onchange="estView=this.value;renderMaterias()">'
+        + '<option value="card"' + (estView === 'card' ? ' selected' : '') + '>Tarjeta</option>'
+        + '<option value="list"' + (estView === 'list' ? ' selected' : '') + '>Lista</option>'
+        + '</select></div>';
+
+      if (!mats.length) {
+        h += '<div class="note">No hay materias que coincidan con ese filtro.</div>';
+      } else {
+        h += '<div class="est-grid ' + (estView === 'list' ? 'list' : '') + '">';
+        mats.forEach(m => {
+          const pct = Math.min(100, Math.round(m.val * 20));
+          const col = m.val < 3 ? 'var(--hi)' : m.val < 3.5 ? 'var(--mid)' : 'var(--g)';
+          h += '<div class="est-card" style="cursor:pointer" onclick="window.location.href=\'aula-estudiante.html?grado=' + encodeURIComponent(s.g) + '&materia=' + encodeURIComponent(m.name) + '\'">'
+            + '<div class="est-cover e-pat-' + m.pat + '">'
+            + '<span class="est-tag">' + s.g + ' · Periodo 3</span>'
+            + '<span class="chip ' + (m.val < 3 ? 'hi' : m.val < 3.5 ? 'mid' : 'ok') + '">' + m.val.toFixed(1) + '</span>'
+            + '</div>'
+            + '<div class="est-body">'
+            + '<div class="est-title">' + esc(m.name) + ' (' + s.g + ' - 2026)</div>'
+            + '<div class="est-doc">' + esc(m.doc) + '</div>'
+            + '<div class="est-foot"><div class="est-prog">'
+            + '<div class="est-prog-bar"><i style="width:' + pct + '%;background:' + col + '"></i></div>'
+            + '<small>' + pct + '% completado · Nota ' + m.val.toFixed(1) + '</small>'
+            + '</div><button class="est-more" title="Ver detalle" onclick="event.stopPropagation();verDetalleMateria(\'' + esc(m.name) + '\',' + m.val + ',\'' + esc(m.doc) + '\')">⋮</button></div>'
+            + '</div></div>';
+        });
+        h += '</div>';
+      }
+
+      document.getElementById('app').innerHTML = h;
+    }
+
+    initShell('materias.html', renderMaterias);
+  </script>
+</body>
+</html>

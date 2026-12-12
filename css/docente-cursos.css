@@ -1,0 +1,205 @@
+/* Estilos exclusivos de Mis Cursos del Docente (docente-cursos.html) */
+.dc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  box-shadow: var(--sh);
+}
+
+.dc-toolbar select,
+.dc-toolbar input {
+  width: auto;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.dc-toolbar input {
+  flex: 1 1 180px;
+  font-weight: 400;
+}
+
+.dc-toolbar input:focus,
+.dc-toolbar select:focus {
+  outline: none;
+  border-color: var(--g);
+  background: var(--card);
+}
+
+.dc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+  gap: 18px;
+}
+
+.dc-grid.list {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.dc-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--sh);
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: transform 0.16s var(--ease), box-shadow 0.16s var(--ease), border-color 0.16s;
+}
+
+.dc-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--sh-lg);
+  border-color: var(--g);
+}
+
+.dc-grid.list .dc-card {
+  flex-direction: row;
+  align-items: center;
+}
+
+.dc-cover {
+  height: 112px;
+  padding: 13px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.dc-grid.list .dc-cover {
+  width: 195px;
+  height: 100%;
+  min-height: 98px;
+  flex: none;
+}
+
+.d-pat-0 {
+  background-color: #10b981;
+  background-image: radial-gradient(#ffffff29 22%, transparent 23%), radial-gradient(#04785744 25%, transparent 26%);
+  background-size: 30px 30px;
+  background-position: 0 0, 15px 15px;
+}
+
+.d-pat-1 {
+  background-color: #67e8f9;
+  background-image: linear-gradient(135deg, #22d3ee55 25%, transparent 25%), linear-gradient(225deg, #06b6d455 25%, transparent 25%);
+  background-size: 34px 34px;
+}
+
+.d-pat-2 {
+  background-color: #f472b6;
+  background-image: linear-gradient(45deg, #ec489944 25%, transparent 25%, transparent 75%, #ec489944 75%), linear-gradient(45deg, #db277733 25%, transparent 25%, transparent 75%, #db277733 75%);
+  background-size: 32px 32px;
+  background-position: 0 0, 16px 16px;
+}
+
+.d-pat-3 {
+  background-color: #a78bfa;
+  background-image: linear-gradient(90deg, #ffffff1c 1px, transparent 1px), linear-gradient(#ffffff1c 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.d-pat-4 {
+  background-color: #fbbf24;
+  background-image: repeating-linear-gradient(120deg, #ffffff26 0, #ffffff26 14px, transparent 14px, transparent 28px);
+}
+
+.d-pat-5 {
+  background-color: #60a5fa;
+  background-image: radial-gradient(#ffffff29 24%, transparent 25%);
+  background-size: 26px 26px;
+}
+
+.dc-tag {
+  background: rgba(13, 59, 30, 0.88);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 11px;
+  border-radius: 99px;
+}
+
+.dc-body {
+  padding: 15px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.dc-title {
+  font-family: 'Plus Jakarta Sans', Lato, sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--g);
+  line-height: 1.25;
+}
+
+.dc-meta {
+  font-size: 12.5px;
+  color: var(--mut);
+}
+
+.dc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.dc-prog { flex: 1; }
+.dc-prog-bar { height: 7px; background: var(--line); border-radius: 99px; overflow: hidden; margin-bottom: 5px; }
+.dc-prog-bar i { display: block; height: 100%; border-radius: 99px; }
+.dc-prog small { font-size: 12px; color: var(--mut); font-weight: 700; }
+
+.dc-more {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--g);
+  color: #fff;
+  font-weight: 900;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.dc-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.dc-form input,
+.dc-form select {
+  width: 100%;
+  font: inherit;
+  font-size: 13.5px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--ink);
+}
+
+@media (max-width: 650px) {
+  .dc-grid.list .dc-card { flex-direction: column; align-items: stretch; }
+  .dc-grid.list .dc-cover { width: 100%; height: 96px; }
+}

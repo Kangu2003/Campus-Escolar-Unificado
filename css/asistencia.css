@@ -1,0 +1,231 @@
+/* Estilos visuales del módulo de Asistencia (asistencia.html y aula-docente.html) */
+.asis-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.asis-stat {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--sh);
+}
+
+.asis-stat span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mut);
+}
+
+.asis-stat b {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.asis-stat.st-p b { color: var(--ok); }
+.asis-stat.st-a b { color: var(--hi); }
+.asis-stat.st-j b { color: var(--mid); }
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr 310px;
+  gap: 18px;
+  align-items: start;
+}
+
+.asis-row {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 13px 16px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+  transition: transform 0.15s var(--ease), box-shadow 0.15s, border-color 0.15s;
+}
+
+.asis-row:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--sh);
+  border-color: #bfd4c6;
+}
+
+.asis-row.is-p { border-left: 4px solid var(--ok); }
+.asis-row.is-a { border-left: 4px solid var(--hi); }
+.asis-row.is-j { border-left: 4px solid var(--mid); }
+
+.asis-bar {
+  width: 110px;
+  height: 5px;
+  background: var(--line);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 5px;
+}
+
+.asis-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+}
+
+.seg-grp {
+  display: inline-flex;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.seg-btn {
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  border: 0;
+  background: transparent;
+  color: var(--mut);
+  padding: 6px 12px;
+  border-radius: 99px;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+
+.seg-btn:hover { color: var(--ink); }
+.seg-btn.on-p { background: var(--ok); color: #fff; box-shadow: 0 2px 6px rgba(22, 163, 74, 0.28); }
+.seg-btn.on-a { background: var(--hi); color: #fff; box-shadow: 0 2px 6px rgba(220, 38, 38, 0.28); }
+.seg-btn.on-j { background: var(--mid); color: #fff; box-shadow: 0 2px 6px rgba(217, 119, 6, 0.28); }
+
+/* Teléfono WhatsApp Business */
+.phone {
+  position: sticky;
+  top: 82px;
+  background: #e5ddd5;
+  border-radius: 26px;
+  padding: 8px;
+  box-shadow: var(--sh-lg);
+  border: 3px solid #cfd8d3;
+}
+
+.ph-h {
+  background: #075e54;
+  color: #fff;
+  padding: 11px 13px;
+  border-radius: 18px 18px 0 0;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.ph-av {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #25d366;
+  color: #073b24;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 12px;
+  flex: none;
+  position: relative;
+}
+
+.ph-av::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #4ade80;
+  border: 2px solid #075e54;
+}
+
+.ph-b {
+  background-color: #efeae2;
+  background-image: radial-gradient(#0000000d 1px, transparent 1px);
+  background-size: 14px 14px;
+  min-height: 280px;
+  max-height: 400px;
+  overflow: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 0 0 16px 16px;
+}
+
+.bub {
+  background: #d9fdd3;
+  color: #111b21;
+  padding: 8px 11px;
+  border-radius: 11px 11px 2px 11px;
+  font-size: 12.5px;
+  align-self: flex-end;
+  max-width: 90%;
+  line-height: 1.4;
+  box-shadow: 0 1px 3px #00000018;
+}
+
+.bub.in {
+  background: #ffffff;
+  align-self: flex-start;
+  border-radius: 11px 11px 11px 2px;
+}
+
+.bub small {
+  display: block;
+  text-align: right;
+  color: #667781;
+  font-size: 10.5px;
+  margin-top: 3px;
+}
+
+.ph-sim {
+  margin-top: 8px;
+  padding-top: 6px;
+  display: flex;
+  justify-content: center;
+}
+
+.ph-sim button {
+  background: #075e54;
+  color: #fff;
+  border: 0;
+  border-radius: 99px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(7, 94, 84, 0.25);
+}
+
+.ph-sim button:hover { background: #0b7a6d; }
+
+.em {
+  color: #54656f;
+  font-size: 13px;
+  text-align: center;
+  margin: auto;
+  padding: 20px 10px;
+}
+
+@media (max-width: 1120px) {
+  .split { grid-template-columns: 1fr; }
+  .asis-stats { grid-template-columns: repeat(2, 1fr); }
+}

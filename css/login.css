@@ -1,0 +1,310 @@
+.login-wrap {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  background: #fcfdfc;
+}
+
+/* Panel izquierdo con foto del colegio, escudo protagonista y sin recuadro */
+.login-photo {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(10, 38, 21, 0.55) 0%, rgba(13, 53, 28, 0.72) 55%, rgba(10, 34, 19, 0.88) 100%),
+    url('../assets/colegio.jpg') center center / cover no-repeat;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  padding: 34px 40px;
+  overflow: hidden;
+}
+
+.lp-top {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.lp-pill {
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #fff;
+  padding: 7px 18px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lp-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  max-width: 540px;
+  margin: auto 0;
+}
+
+.crest-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  border: 1.5px dashed rgba(245, 183, 10, 0.7);
+  box-shadow: 0 0 60px rgba(245, 183, 10, 0.2), 0 24px 52px rgba(0, 0, 0, 0.4);
+}
+
+.crest-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 183, 10, 0.35), rgba(74, 222, 128, 0.14) 55%, transparent 72%);
+  z-index: -1;
+}
+
+.lp-crest {
+  position: relative;
+  width: 196px;
+  height: 196px;
+  object-fit: contain;
+  background: radial-gradient(circle, #ffffff 65%, #f3f7f4 100%);
+  border-radius: 50%;
+  padding: 14px;
+  border: 5px solid #f5b70a;
+  box-shadow: inset 0 0 16px rgba(15, 74, 34, 0.12), 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+/* Tipografía abierta sin recuadro */
+.lp-copy {
+  color: #fff;
+}
+
+.glass-motto {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: #fde047;
+  margin-bottom: 8px;
+}
+
+.glass-title {
+  font-family: 'Plus Jakarta Sans', Lato, sans-serif;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  margin: 0 0 12px;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}
+
+.glass-title span {
+  color: #4ade80;
+}
+
+.lp-copy p {
+  margin: 0 auto 20px;
+  max-width: 490px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.edu-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+}
+
+.edu-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.13);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 7px 14px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.lp-foot {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.82);
+  font-weight: 700;
+}
+
+/* Panel derecho limpio */
+.login-pane {
+  display: grid;
+  place-items: center;
+  padding: 36px 32px;
+  background: #fcfdfc;
+}
+
+.login-box {
+  width: 100%;
+  max-width: 375px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #15803d;
+  text-decoration: none;
+  margin-bottom: 16px;
+}
+
+.back-link:hover { text-decoration: underline; }
+
+.login-box h1 {
+  margin: 0 0 6px;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #111827;
+}
+
+.login-sub {
+  margin: 0 0 24px;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.fg { margin-bottom: 16px; }
+.fg label {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #374151;
+  margin-bottom: 7px;
+}
+
+.fg input, .fg select {
+  width: 100%;
+  font: inherit;
+  font-size: 14px;
+  padding: 12px 15px;
+  border-radius: 14px;
+  border: 1.5px solid transparent;
+  background: #eff2f1;
+  color: #111827;
+  transition: all 0.16s ease;
+}
+
+.fg input:focus, .fg select:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: #22c55e;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.14);
+}
+
+.fg-aux {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+
+.fg-aux a {
+  font-size: 12px;
+  color: #6b7280;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.fg-aux a:hover {
+  color: #15803d;
+  text-decoration: underline;
+}
+
+.pw-wrap {
+  position: relative;
+}
+
+.pw-wrap input {
+  padding-right: 44px;
+}
+
+.pw-eye {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: none;
+  color: #6b7280;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.pw-eye:hover {
+  color: #15803d;
+  background: rgba(21, 128, 61, 0.08);
+}
+
+.login-btn {
+  width: 100%;
+  justify-content: center;
+  padding: 13px 20px;
+  font-size: 15px;
+  font-weight: 800;
+  border-radius: 99px;
+  background: linear-gradient(135deg, #22c55e, #15803d);
+  color: #ffffff;
+  border: 0;
+  cursor: pointer;
+  margin-top: 8px;
+  box-shadow: 0 8px 20px rgba(21, 128, 61, 0.25);
+  transition: transform 0.14s, filter 0.14s;
+}
+
+.login-btn:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+
+.login-foot-note {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 12.5px;
+  color: #6b7280;
+}
+
+.login-err {
+  background: #fee2e2;
+  color: #b91c1c;
+  padding: 9px 13px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  display: none;
+}
+
+@media (max-width: 920px) {
+  .login-wrap { grid-template-columns: 1fr; }
+  .login-photo { padding: 28px 20px; gap: 18px; }
+  .lp-crest { width: 140px; height: 140px; }
+  .glass-title { font-size: 26px; }
+}

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Mis cursos · Docente · Campus Virtual I.E.D. Gerardo Valencia Cano</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/docente-cursos.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sb" id="sb"></aside>
+    <main>
+      <div class="top" id="topbar"></div>
+      <div id="app"></div>
+    </main>
+    <aside class="rp" id="rp"></aside>
+  </div>
+  <div id="modalRoot"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    const DOC_CURSOS = [
+      { grado: '6°A', materia: 'Matemáticas', ests: 28, prom: 3.8, asist: 94, alertas: 1 },
+      { grado: '7°B', materia: 'Matemáticas', ests: 31, prom: 3.4, asist: 88, alertas: 3 },
+      { grado: '8°A', materia: 'Geometría', ests: 26, prom: 3.5, asist: 86, alertas: 2 },
+      { grado: '9°A', materia: 'Álgebra', ests: 29, prom: 3.2, asist: 87, alertas: 4 },
+      { grado: '10°B', materia: 'Trigonometría', ests: 25, prom: 3.9, asist: 93, alertas: 1 },
+      { grado: '11°A', materia: 'Cálculo', ests: 24, prom: 3.7, asist: 91, alertas: 0 }
+    ];
+
+    let docItems = JSON.parse(localStorage.getItem('gvc_doc_items') || 'null') || [
+      { grado: '6°A', tipo: 'Material', titulo: 'Guía de fracciones y decimales (PDF)', fecha: 'Publicado hoy' },
+      { grado: '9°A', tipo: 'Tarea', titulo: 'Taller de ecuaciones lineales', fecha: 'Entrega: Viernes' }
+    ];
+
+    let dcFilter = 'all';
+    let dcQuery = '';
+    let dcSort = 'grado';
+    let dcView = 'card';
+
+    function saveDocItems() {
+      localStorage.setItem('gvc_doc_items', JSON.stringify(docItems));
+    }
+
+    function openCursoDocente(grado) {
+      const c = DOC_CURSOS.find(x => x.grado === grado);
+      if (!c) return;
+      const items = docItems.filter(x => x.grado === grado);
+      const root = document.getElementById('modalRoot');
+
+      root.innerHTML = '<div class="modal-bg" onclick="if(event.target===this)closeModal()">'
+        + '<div class="modal" role="dialog" aria-modal="true" aria-label="Curso ' + c.grado + '">'
+        + '<button class="modal-x" onclick="closeModal()" aria-label="Cerrar">✕</button>'
+        + '<span class="chip ok" style="margin-bottom:8px">Grado ' + c.grado + ' · ' + c.ests + ' estudiantes</span>'
+        + '<h3 style="margin:0 0 4px;font-size:21px">' + esc(c.materia) + ' (' + c.grado + ')</h3>'
+        + '<div style="color:var(--mut);font-size:13.5px;margin-bottom:14px">Promedio: <b>' + c.prom.toFixed(1) + '</b> · Asistencia: <b>' + c.asist + '%</b> · Alertas: <b>' + c.alertas + '</b></div>'
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">'
+        + '<a href="asistencia.html" class="pill s" style="text-decoration:none">Tomar asistencia de ' + c.grado + '</a>'
+        + '<a href="dashboard.html" class="pill s o" style="text-decoration:none">Ver alertas</a></div>'
+        + '<b style="font-size:13.5px">Material y tareas publicadas (' + items.length + ')</b>'
+        + '<div style="margin:8px 0 14px">'
+        + (items.length ? items.map(it =>
+          '<div class="row" style="padding:10px 12px;margin-bottom:7px"><div class="who"><b>' + esc(it.titulo) + '</b><small>' + esc(it.fecha) + '</small></div><span class="chip ' + (it.tipo === 'Tarea' ? 'mid' : 'ok') + '">' + esc(it.tipo) + '</span></div>'
+        ).join('') : '<div class="note">Aún no has publicado material ni tareas en este grado.</div>')
+        + '</div>'
+        + '<div style="padding-top:14px;border-top:1px solid var(--line)">'
+        + '<b style="font-size:13.5px">Publicar material o asignar tarea</b>'
+        + '<div class="dc-form">'
+        + '<select id="dcTipo"><option value="Material">Material de ayuda</option><option value="Tarea">Tarea / Trabajo</option></select>'
+        + '<input id="dcTit" type="text" placeholder="Ej: Guía de repaso o Taller #3...">'
+        + '<button class="pill s" onclick="agregarDocItem(\'' + c.grado + '\')">Publicar en ' + c.grado + '</button>'
+        + '</div></div></div></div>';
+    }
+
+    function agregarDocItem(grado) {
+      const tipo = document.getElementById('dcTipo').value;
+      const tit = document.getElementById('dcTit').value.trim();
+      if (!tit) { toast('Escribe un título para publicar'); return; }
+      docItems.unshift({ grado, tipo, titulo: tit, fecha: 'Publicado recién' });
+      saveDocItems();
+      toast('✓ ' + tipo + ' publicado en ' + grado);
+      openCursoDocente(grado);
+      renderDocCursos();
+    }
+
+    function renderDocCursos() {
+      const qGlobal = Q.trim().toLowerCase();
+      const qLocal = dcQuery.trim().toLowerCase();
+
+      let list = DOC_CURSOS.slice();
+      if (dcFilter === 'alert') list = list.filter(c => c.alertas > 0);
+      if (dcFilter === 'ok') list = list.filter(c => c.alertas === 0);
+      if (qLocal || qGlobal) {
+        const q = qLocal || qGlobal;
+        list = list.filter(c => c.grado.toLowerCase().includes(q) || c.materia.toLowerCase().includes(q));
+      }
+      if (dcSort === 'prom') list.sort((a, b) => b.prom - a.prom);
+      if (dcSort === 'asist') list.sort((a, b) => b.asist - a.asist);
+
+      let h = '<div class="hero"><div><span class="hero-badge">Panel Docente · Periodo 3</span>'
+        + '<h1>Mis cursos asignados</h1>'
+        + '<p>Gestiona tus grados asignados (6°A a 11°A), sube material de ayuda, asigna tareas y revisa el estado académico.</p>'
+        + '<div class="hero-acts"><a class="pill" style="text-decoration:none" href="asistencia.html">Tomar asistencia hoy &rarr;</a></div></div>'
+        + '<img src="' + CREST_SRC + '" alt="Escudo institucional"></div>';
+
+      h += '<h2><span>Grados a cargo</span><span style="font-size:12.5px;color:var(--mut);font-weight:700">' + list.length + ' cursos</span></h2>';
+      h += '<div class="dc-toolbar">'
+        + '<select aria-label="Filtrar cursos" onchange="dcFilter=this.value;renderDocCursos()">'
+        + '<option value="all"' + (dcFilter === 'all' ? ' selected' : '') + '>Todos los grados</option>'
+        + '<option value="alert"' + (dcFilter === 'alert' ? ' selected' : '') + '>Con alertas</option>'
+        + '<option value="ok"' + (dcFilter === 'ok' ? ' selected' : '') + '>Sin alertas</option>'
+        + '</select>'
+        + '<input type="text" placeholder="Buscar grado (6°A, 7°B...) o materia..." value="' + esc(dcQuery) + '" oninput="dcQuery=this.value;renderDocCursos()">'
+        + '<select aria-label="Ordenar cursos" onchange="dcSort=this.value;renderDocCursos()">'
+        + '<option value="grado"' + (dcSort === 'grado' ? ' selected' : '') + '>Por grado</option>'
+        + '<option value="prom"' + (dcSort === 'prom' ? ' selected' : '') + '>Mayor promedio</option>'
+        + '<option value="asist"' + (dcSort === 'asist' ? ' selected' : '') + '>Mayor asistencia</option>'
+        + '</select>'
+        + '<select aria-label="Modo de vista" onchange="dcView=this.value;renderDocCursos()">'
+        + '<option value="card"' + (dcView === 'card' ? ' selected' : '') + '>Tarjeta</option>'
+        + '<option value="list"' + (dcView === 'list' ? ' selected' : '') + '>Lista</option>'
+        + '</select></div>';
+
+      if (!list.length) {
+        h += '<div class="note">No se encontraron grados con ese filtro.</div>';
+      } else {
+        h += '<div class="dc-grid ' + (dcView === 'list' ? 'list' : '') + '">';
+        list.forEach((c, idx) => {
+          const col = c.asist < 85 ? 'var(--hi)' : c.asist < 92 ? 'var(--mid)' : 'var(--g)';
+          const pubCount = docItems.filter(it => it.grado === c.grado).length;
+          h += '<div class="dc-card" onclick="window.location.href=\'aula-docente.html?grado=' + encodeURIComponent(c.grado) + '&materia=' + encodeURIComponent(c.materia) + '\'">'
+            + '<div class="dc-cover d-pat-' + (idx % 6) + '">'
+            + '<span class="dc-tag">Grado ' + c.grado + ' · 2026</span>'
+            + '<span class="chip ' + (c.alertas ? 'hi' : 'ok') + '">' + (c.alertas ? c.alertas + ' alertas' : 'Al día') + '</span>'
+            + '</div>'
+            + '<div class="dc-body">'
+            + '<div class="dc-title">' + c.grado + ' · ' + esc(c.materia) + '</div>'
+            + '<div class="dc-meta">' + c.ests + ' estudiantes · Promedio ' + c.prom.toFixed(1) + ' · ' + pubCount + ' publicaciones</div>'
+            + '<div class="dc-foot"><div class="dc-prog">'
+            + '<div class="dc-prog-bar"><i style="width:' + c.asist + '%;background:' + col + '"></i></div>'
+            + '<small>' + c.asist + '% asistencia promedio</small>'
+            + '</div><button class="dc-more" title="Gestionar curso" onclick="event.stopPropagation();openCursoDocente(\'' + c.grado + '\')">⋮</button></div>'
+            + '</div></div>';
+        });
+        h += '</div>';
+      }
+
+      document.getElementById('app').innerHTML = h;
+    }
+
+    initShell('docente-cursos.html', renderDocCursos);
+  </script>
+</body>
+</html>

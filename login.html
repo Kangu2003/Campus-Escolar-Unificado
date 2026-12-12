@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Iniciar sesión · Campus Virtual I.E.D. Gerardo Valencia Cano</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+  <div class="login-wrap">
+    <section class="login-photo">
+      <div class="lp-top">
+        <span class="lp-pill">Institución Educativa Departamental · San Zenón, Magdalena</span>
+      </div>
+
+      <div class="lp-center">
+        <div class="crest-wrap">
+          <img class="lp-crest" src="assets/escudo.webp" alt="Escudo I.E.D. Gerardo Valencia Cano">
+        </div>
+
+        <div class="lp-copy">
+          <span class="glass-motto">Estudio y Trabajo · Año Lectivo 2026</span>
+          <div class="glass-title">Campus <span>Gerardo Valencia Cano</span></div>
+          <p>Educación con innovación para acompañar a cada estudiante, detectar alertas tempranas a tiempo y fortalecer el vínculo con las familias.</p>
+          <div class="edu-badges">
+            <span class="edu-badge"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>Seguimiento Académico</span>
+            <span class="edu-badge"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>Alertas Tempranas</span>
+            <span class="edu-badge"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Aviso a Acudientes</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lp-foot">Formando niños, niñas y adolescentes sin límites</div>
+    </section>
+
+    <section class="login-pane">
+      <div class="login-box">
+        <a href="index.html" class="back-link">&larr; Volver al inicio del Campus</a>
+        <h1>¡Bienvenido de nuevo!</h1>
+        <p class="login-sub">Ingresa tus credenciales para continuar.</p>
+
+        <div class="login-err" id="err"></div>
+
+        <form id="loginForm" novalidate>
+          <div class="fg">
+            <label for="user">Correo electrónico</label>
+            <input id="user" type="email" placeholder="usuario@iedgvc.edu.co" autocomplete="username" required>
+          </div>
+          <div class="fg">
+            <label for="pass">Contraseña</label>
+            <div class="pw-wrap">
+              <input id="pass" type="password" placeholder="••••••••" autocomplete="current-password" required>
+              <button type="button" class="pw-eye" onclick="togglePw()" aria-label="Mostrar u ocultar contraseña">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div class="fg-aux">
+              <a href="javascript:void(0)" onclick="olvideClave()">¿Olvidaste tu contraseña?</a>
+            </div>
+          </div>
+          <div class="fg">
+            <label for="rolSel">Perfil de acceso</label>
+            <select id="rolSel">
+              <option value="dir">Directivo / Rectoría</option>
+              <option value="pro">Docente</option>
+              <option value="est">Estudiante</option>
+            </select>
+          </div>
+          <button type="submit" id="submitBtn" class="pill login-btn">Iniciar Sesión</button>
+        </form>
+
+        <p class="login-foot-note">Acceso exclusivo para miembros de la I.E.D. Gerardo Valencia Cano.</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const ROLE_NAMES = {
+      dir: 'Rectoría',
+      pro: 'Prof. Carlos',
+      est: 'Valentina Ríos'
+    };
+
+    function togglePw() {
+      const inp = document.getElementById('pass');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function showErr(msg) {
+      const el = document.getElementById('err');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    function olvideClave() {
+      showErr('Comunícate con coordinación o rectoría para restablecer tu acceso institucional.');
+    }
+
+    document.getElementById('user').addEventListener('input', function () {
+      const v = this.value.trim().toLowerCase();
+      const sel = document.getElementById('rolSel');
+      if (v.includes('docente') || v.includes('prof')) sel.value = 'pro';
+      else if (v.includes('est') || v.includes('valentina')) sel.value = 'est';
+      else if (v.includes('rectoria') || v.includes('dir')) sel.value = 'dir';
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      document.getElementById('err').style.display = 'none';
+      const u = document.getElementById('user').value.trim();
+      const p = document.getElementById('pass').value;
+      const r = document.getElementById('rolSel').value;
+
+      if (!u || !u.includes('@')) {
+        showErr('Ingresa un correo institucional válido.');
+        return;
+      }
+      if (!p || p.length < 4) {
+        showErr('Ingresa una contraseña válida (mínimo 4 caracteres).');
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.textContent = 'Ingresando...';
+      btn.disabled = true;
+
+      localStorage.setItem('gvc_rol', r);
+      localStorage.setItem('gvc_user', u);
+      localStorage.setItem('gvc_name', ROLE_NAMES[r]);
+
+      const dest = r === 'pro' ? 'docente-cursos.html' : r === 'est' ? 'estudiante.html' : 'dashboard.html';
+      setTimeout(() => { window.location.href = dest; }, 260);
+    });
+  </script>
+</body>
+</html>

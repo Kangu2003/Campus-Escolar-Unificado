@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Asistencia · Campus Virtual I.E.D. Gerardo Valencia Cano</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/asistencia.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sb" id="sb"></aside>
+    <main>
+      <div class="top" id="topbar"></div>
+      <div id="app"></div>
+    </main>
+    <aside class="rp" id="rp"></aside>
+  </div>
+  <div id="modalRoot"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    function marcar(i, v) {
+      const s = S[i];
+      if (s.hoy === v) return;
+      if (v === 'A') {
+        s.hoy = 'A';
+        s.c++;
+        s.a = Math.max(0, s.a - 2);
+        send(s, 'Hola ' + s.ac + ', le escribimos de la ' + INSTITUTION_NAME + '. Le informamos que ' + s.n + ' (' + s.g + ') no asistió hoy a clases. Si hay una justificación, responda este mensaje. Gracias por su apoyo.', 'Inasistencia');
+      } else {
+        if (s.hoy === 'A') {
+          s.c = Math.max(0, s.c - 1);
+          s.a = Math.min(100, s.a + 2);
+        }
+        s.hoy = v;
+        saveState();
+      }
+      renderAll();
+    }
+
+    function marcarRestantes() {
+      let count = 0;
+      getFilteredIndices().forEach(i => {
+        if (S[i].hoy === null) { S[i].hoy = 'P'; count++; }
+      });
+      if (count) {
+        saveState();
+        toast('✓ ' + count + ' estudiantes marcados como Presente');
+      }
+      renderAll();
+    }
+
+    function simularRespuesta() {
+      const lastOut = LOG.find(m => m.dir === 'out');
+      if (!lastOut) return;
+      const s = S[lastOut.idx >= 0 ? lastOut.idx : 0];
+      s.hoy = 'J';
+      s.c = Math.max(0, s.c - 1);
+      send(s, 'Buenos días profe, soy ' + s.ac + '. ' + s.n.split(' ')[0] + ' amaneció con malestar general, mañana lleva la excusa médica. Gracias por avisar.', 'Justificación recibida', 'in');
+      renderAll();
+    }
+
+    function phone() {
+      const L = LOG.slice(0, 5).reverse();
+      const hasOut = LOG.some(m => m.dir === 'out');
+      return '<div class="phone" aria-label="Vista previa de WhatsApp Business">'
+        + '<div class="ph-h"><div class="ph-av">WA</div><div><b>' + INSTITUTION_NAME + '</b><br><small style="opacity:.8">WhatsApp Business · En línea</small></div></div>'
+        + '<div class="ph-b">'
+        + (L.length
+          ? L.map(m => '<div class="bub ' + (m.dir === 'in' ? 'in' : '') + '">' + esc(m.txt) + '<small>' + (m.dir === 'in' ? esc(m.to) : 'Para ' + esc(m.tel)) + ' · ' + m.t + (m.dir === 'out' ? ' ✓✓' : '') + '</small></div>').join('')
+          : '<div class="em">Marca una inasistencia para previsualizar el aviso automático al acudiente.</div>')
+        + '</div>'
+        + (hasOut ? '<div class="ph-sim"><button onclick="simularRespuesta()">Simular respuesta del acudiente</button></div>' : '')
+        + '</div>';
+    }
+
+    function renderAsistencia() {
+      const idxList = getFilteredIndices();
+      const cntP = idxList.filter(i => S[i].hoy === 'P').length;
+      const cntA = idxList.filter(i => S[i].hoy === 'A').length;
+      const cntJ = idxList.filter(i => S[i].hoy === 'J').length;
+      const cntN = idxList.filter(i => !S[i].hoy).length;
+
+      let h = '<h2><span>Asistencia · ' + new Date().toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' }) + '</span>'
+        + '<button class="pill s o" onclick="marcarRestantes()">✓ Marcar restantes presentes</button></h2>';
+
+      h += '<div class="asis-stats">'
+        + '<div class="asis-stat st-p"><span>Presentes</span><b>' + cntP + '</b></div>'
+        + '<div class="asis-stat st-a"><span>Ausentes</span><b>' + cntA + '</b></div>'
+        + '<div class="asis-stat st-j"><span>Justificadas</span><b>' + cntJ + '</b></div>'
+        + '<div class="asis-stat"><span>Sin marcar</span><b>' + cntN + '</b></div>'
+        + '</div>';
+
+      h += coursePills();
+      h += '<div class="split"><div>';
+
+      if (!idxList.length) {
+        h += '<div class="note">No se encontraron estudiantes con ese criterio.</div>';
+      } else {
+        idxList.forEach(i => {
+          const s = S[i], x = risk(s);
+          const rowCls = s.hoy === 'P' ? 'is-p' : s.hoy === 'A' ? 'is-a' : s.hoy === 'J' ? 'is-j' : '';
+          const barCol = s.a < 80 ? 'var(--hi)' : s.a < 90 ? 'var(--mid)' : 'var(--ok)';
+          h += '<div class="asis-row ' + rowCls + '">'
+            + '<div class="row-l"><div class="av l' + x.l + '">' + s.n.split(' ').map(w => w[0]).slice(0, 2).join('') + '</div>'
+            + '<div class="who"><a href="javascript:void(0)" class="who-link" onclick="openModal(' + i + ')"><b>' + esc(s.n) + '</b></a>'
+            + '<small>' + s.g + ' · Asistencia acumulada: <b>' + s.a + '%</b></small>'
+            + '<div class="asis-bar"><i style="width:' + s.a + '%;background:' + barCol + '"></i></div>'
+            + '</div></div>'
+            + '<div class="seg-grp">'
+            + '<button class="seg-btn ' + (s.hoy === 'P' ? 'on-p' : '') + '" onclick="marcar(' + i + ',\'P\')">Presente</button>'
+            + '<button class="seg-btn ' + (s.hoy === 'A' ? 'on-a' : '') + '" onclick="marcar(' + i + ',\'A\')">Ausente</button>'
+            + '<button class="seg-btn ' + (s.hoy === 'J' ? 'on-j' : '') + '" onclick="marcar(' + i + ',\'J\')">Justificada</button>'
+            + '</div></div>';
+        });
+      }
+
+      h += '</div>' + phone() + '</div>';
+      document.getElementById('app').innerHTML = h;
+    }
+
+    initShell('asistencia.html', renderAsistencia);
+  </script>
+</body>
+</html>
