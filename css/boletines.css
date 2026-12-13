@@ -455,9 +455,9 @@
 /* Observaciones y firmas */
 .bs-obs {
   background: #f8fafc;
-  border-left: 4px solid #156230;
-  padding: 12px 14px;
-  border-radius: 0 10px 10px 0;
+  border: 1px solid #cbd5e1;
+  padding: 13px 15px;
+  border-radius: 12px;
   font-size: 12.5px;
   line-height: 1.55;
   margin-bottom: 30px;

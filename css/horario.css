@@ -217,9 +217,9 @@ tr.hor-break td {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  border: 1px solid transparent;
-  border-left: 5px solid var(--g);
+  border: 1px solid var(--line);
   background: var(--gl);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
   transition: transform 0.15s var(--ease), box-shadow 0.15s, border-color 0.15s;
 }
 
@@ -274,28 +274,28 @@ tr.hor-break td {
 }
 
 /* Colores didácticos por asignatura */
-.slot.c-mat { background: #ecfdf5; border-color: #bbf7d0; border-left-color: #15803d; }
+.slot.c-mat { background: #f0fdf4; border-color: #bbf7d0; }
 .slot.c-mat .slot-abbr { background: #15803d; }
 
-.slot.c-len { background: #eff6ff; border-color: #bfdbfe; border-left-color: #2563eb; }
+.slot.c-len { background: #eff6ff; border-color: #bfdbfe; }
 .slot.c-len .slot-abbr { background: #2563eb; }
 
-.slot.c-cie { background: #ecfeff; border-color: #a5f3fc; border-left-color: #0891b2; }
+.slot.c-cie { background: #ecfeff; border-color: #a5f3fc; }
 .slot.c-cie .slot-abbr { background: #0891b2; }
 
-.slot.c-soc { background: #fffbeb; border-color: #fde68a; border-left-color: #d97706; }
+.slot.c-soc { background: #fffbeb; border-color: #fde68a; }
 .slot.c-soc .slot-abbr { background: #d97706; }
 
-.slot.c-ing { background: #f5f3ff; border-color: #ddd6fe; border-left-color: #7c3aed; }
+.slot.c-ing { background: #f5f3ff; border-color: #ddd6fe; }
 .slot.c-ing .slot-abbr { background: #7c3aed; }
 
-.slot.c-edu { background: #fef2f2; border-color: #fecaca; border-left-color: #dc2626; }
+.slot.c-edu { background: #fef2f2; border-color: #fecaca; }
 .slot.c-edu .slot-abbr { background: #dc2626; }
 
-.slot.c-inf { background: #f0fdfa; border-color: #99f6e4; border-left-color: #0f766e; }
+.slot.c-inf { background: #f0fdfa; border-color: #99f6e4; }
 .slot.c-inf .slot-abbr { background: #0f766e; }
 
-.slot.c-lib { background: var(--soft); border-color: var(--line); border-left-color: #cbd5e1; }
+.slot.c-lib { background: var(--soft); border-color: var(--line); }
 .slot.c-lib .slot-abbr { background: #94a3b8; }
 .slot.c-lib b { color: var(--mut); font-weight: 700; }
 
@@ -346,8 +346,8 @@ tr.hor-break td {
   padding: 14px 16px;
   border-radius: 16px;
   border: 1px solid var(--line);
-  border-left: 5px solid var(--g);
   background: var(--soft);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
   transition: transform 0.14s var(--ease), box-shadow 0.14s;
 }
 
@@ -356,14 +356,14 @@ tr.hor-break td {
   box-shadow: var(--sh);
 }
 
-.tl-item.c-mat { background: #ecfdf5; border-left-color: #15803d; }
-.tl-item.c-len { background: #eff6ff; border-left-color: #2563eb; }
-.tl-item.c-cie { background: #ecfeff; border-left-color: #0891b2; }
-.tl-item.c-soc { background: #fffbeb; border-left-color: #d97706; }
-.tl-item.c-ing { background: #f5f3ff; border-left-color: #7c3aed; }
-.tl-item.c-edu { background: #fef2f2; border-left-color: #dc2626; }
-.tl-item.c-inf { background: #f0fdfa; border-left-color: #0f766e; }
-.tl-item.c-lib { background: var(--soft); border-left-color: #cbd5e1; }
+.tl-item.c-mat { background: #f0fdf4; border-color: #bbf7d0; }
+.tl-item.c-len { background: #eff6ff; border-color: #bfdbfe; }
+.tl-item.c-cie { background: #ecfeff; border-color: #a5f3fc; }
+.tl-item.c-soc { background: #fffbeb; border-color: #fde68a; }
+.tl-item.c-ing { background: #f5f3ff; border-color: #ddd6fe; }
+.tl-item.c-edu { background: #fef2f2; border-color: #fecaca; }
+.tl-item.c-inf { background: #f0fdfa; border-color: #99f6e4; }
+.tl-item.c-lib { background: var(--soft); border-color: var(--line); }
 
 .tl-time {
   font-family: 'Plus Jakarta Sans', sans-serif;

@@ -61,9 +61,9 @@
   border-color: #bfd4c6;
 }
 
-.asis-row.is-p { border-left: 4px solid var(--ok); }
-.asis-row.is-a { border-left: 4px solid var(--hi); }
-.asis-row.is-j { border-left: 4px solid var(--mid); }
+.asis-row.is-p { background: #f0fdf4; border-color: #bbf7d0; }
+.asis-row.is-a { background: #fef2f2; border-color: #fecaca; }
+.asis-row.is-j { background: #fffbeb; border-color: #fde68a; }
 
 .asis-bar {
   width: 110px;

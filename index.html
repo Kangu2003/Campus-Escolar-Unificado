@@ -116,6 +116,31 @@
     </div>
   </section>
 
+  <section class="land-sec" id="simulador" style="padding-top:10px">
+    <div class="sim-box">
+      <div class="sim-left">
+        <span class="hero-badge">Prueba interactiva en vivo</span>
+        <h3>Simula una alerta temprana en segundos</h3>
+        <p>Elige un evento escolar para ver cómo el sistema detecta el riesgo y envía un aviso automático por WhatsApp al acudiente.</p>
+        <div class="sim-btns">
+          <button type="button" class="pill" onclick="simLand('inasis')">Simular inasistencia</button>
+          <button type="button" class="pill w" onclick="simLand('nota')">Simular promedio bajo</button>
+          <button type="button" class="pill w" onclick="simLand('resp')">Respuesta del acudiente</button>
+        </div>
+      </div>
+
+      <div class="sim-wa" aria-label="Simulador de WhatsApp en página de inicio">
+        <div class="sim-wa-h">
+          <b>I.E.D. Gerardo Valencia Cano · WhatsApp</b>
+          <span id="simBadge" class="chip ok">En línea</span>
+        </div>
+        <div class="sim-wa-b" id="simBody">
+          <div class="sim-bub">Hola Marta, le informamos que Valentina Ríos (9°A) no asistió hoy a clases. Si hay una justificación, responda este mensaje.<small>Enviado a +57 300 111 2201 · 07:42 ✓✓</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="land-sec" id="modulos" style="padding-top:10px">
     <div class="sec-hd">
       <div>
@@ -214,6 +239,25 @@
 <script>
 document.querySelectorAll('.rt-tab').forEach(function(b){b.addEventListener('click',function(){
 document.querySelectorAll('.rt-tab').forEach(function(t){var on=t===b;t.setAttribute('aria-selected',on);document.getElementById(t.getAttribute('aria-controls')).hidden=!on})})});
+
+function simLand(tipo) {
+  const body = document.getElementById('simBody');
+  const badge = document.getElementById('simBadge');
+  if (tipo === 'inasis') {
+    badge.className = 'chip mid';
+    badge.textContent = 'Aviso enviado';
+    body.innerHTML = '<div class="sim-bub">Hola Marta, le escribimos de la I.E.D. Gerardo Valencia Cano. Valentina Ríos (9°A) no asistió hoy a clases. Si hay una justificación, responda este mensaje.<small>Enviado ahora · ✓✓</small></div>';
+  } else if (tipo === 'nota') {
+    badge.className = 'chip hi';
+    badge.textContent = 'Riesgo alto';
+    body.innerHTML = '<div class="sim-bub">Hola Marta, queremos acompañar a Valentina Ríos (9°A). Detectamos promedio bajo 3.0 y 3 faltas seguidas. Le invitamos a agendar cita con orientación escolar.<small>Alerta temprana · ✓✓</small></div>';
+  } else {
+    badge.className = 'chip ok';
+    badge.textContent = 'Justificada ✓';
+    body.innerHTML = '<div class="sim-bub">Hola Marta, le informamos que Valentina Ríos (9°A) no asistió hoy a clases.<small>07:42 ✓✓</small></div>'
+      + '<div class="sim-bub in">Buenos días profe, amaneció con fiebre. Mañana lleva la excusa médica, gracias por avisar.<small>Marta Ríos · 07:55</small></div>';
+  }
+}
 </script>
 </body>
 </html>

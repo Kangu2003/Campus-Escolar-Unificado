@@ -92,8 +92,8 @@
 
 .curso-sub {
   margin-left: 16px;
-  background: var(--card);
-  border-left: 4px solid var(--g);
+  background: var(--soft);
+  border: 1px solid var(--line);
 }
 
 .curso-sub .av {

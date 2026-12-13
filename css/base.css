@@ -192,9 +192,10 @@ aside.sb {
   border-radius: 99px;
 }
 .nv.on {
-  background: linear-gradient(90deg, #ffffff2b, #ffffff18);
+  background: linear-gradient(90deg, #ffffff2e, #ffffff1c);
   color: #fff;
-  box-shadow: inset 3.5px 0 0 var(--y), 0 6px 16px rgba(0, 0, 0, 0.16);
+  border: 1px solid #ffffff2e;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
 }
 .nv.on .nb { background: var(--y); color: #2b2200; }
 .nv:hover:not(.on) { background: #ffffff14; color: #fff; transform: translateX(3px); }
@@ -437,7 +438,7 @@ select { font: inherit; padding: 9px 12px; border-radius: 12px; border: 1px soli
 .modal-x { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--soft); color: var(--ink); cursor: pointer; font-size: 16px; display: grid; place-items: center; }
 .modal textarea, .modal input[type="datetime-local"] { width: 100%; font: inherit; font-size: 13.5px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); margin-top: 6px; }
 
-.toast { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); background: #0d3b1e; color: #fff; padding: 13px 18px; border-radius: 14px; box-shadow: 0 12px 30px #0004; border-left: 5px solid #25d366; max-width: 340px; font-size: 14px; z-index: 50; animation: ti 0.25s var(--ease); }
+.toast { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); background: #0d3b1e; color: #fff; padding: 13px 18px; border-radius: 14px; box-shadow: 0 12px 30px #0004; border: 1px solid rgba(37, 211, 102, 0.45); max-width: 340px; font-size: 14px; z-index: 50; animation: ti 0.25s var(--ease); }
 @keyframes ti { from { transform: translateY(14px); opacity: 0; } }
 
 @media (max-width: 1120px) {
